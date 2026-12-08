@@ -28,10 +28,8 @@ Fonts come from Google Fonts (Inter, JetBrains Mono) with system fallbacks. Ever
 
 ## Placeholders to fill in later
 
-- **Authors and affiliations**: the page shows "Anonymous Authors" and "Affiliations to be announced"
-  (marked with an HTML comment in `index.html`).
 - **Links**: the Paper, arXiv, PDF and Code buttons are disabled "coming soon" buttons (also marked with comments).
-- **BibTeX**: the citation block is a placeholder `@misc` entry with an anonymous author.
+- **BibTeX**: a `@misc` entry without venue or arXiv id; update it when the paper is public.
 
 ## Content sources
 
