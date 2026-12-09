@@ -23,20 +23,22 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 
-# figure stem -> output width in pixels (about 2x the largest CSS display width)
+# figure stem -> (output width, width of the smaller srcset variant or None), in pixels.
+# Full-width figures are shown at most 1160 CSS px wide, so 2400 px covers 2x displays; the
+# 1200 px variant <stem>-1200w.webp is what phones and 1x screens download.
 FIGURES = {
-    "overview": 2000,
-    "modalities": 2000,
-    "scores": 1100,
-    "bench_icq": 2000,
-    "bench_av50": 2000,
-    "bench_mmqa": 2000,
-    "bench_mmqa_2": 2000,
-    "bench_msqa": 2000,
-    "bench_ditto": 2000,
-    "bench_mmsi": 2000,
+    "overview": (2400, None),  # lossless: the downscaled copy would be larger than this one
+    "modalities": (2400, 1200),
+    "scores": (1300, None),  # shown at most about 640 CSS px wide
+    "bench_icq": (2400, 1200),
+    "bench_av50": (2400, 1200),
+    "bench_mmqa": (2400, 1200),
+    "bench_mmqa_2": (2400, 1200),
+    "bench_msqa": (2400, 1200),
+    "bench_ditto": (2400, 1200),
+    "bench_mmsi": (2400, 1200),
 }
-WEBP_QUALITY = 80
+WEBP_QUALITY = 88
 LOSSLESS = {"overview", "scores"}  # flat diagrams: lossless WebP keeps text crisp
 
 
@@ -44,7 +46,7 @@ def render(paper: Path, work: Path) -> None:
     import pymupdf  # PyMuPDF
 
     work.mkdir(parents=True, exist_ok=True)
-    for stem, width in FIGURES.items():
+    for stem, (width, _small) in FIGURES.items():
         src = paper / "figures" / f"{stem}.pdf"
         with pymupdf.open(src) as doc:
             page = doc[0]
@@ -58,15 +60,22 @@ def encode(work: Path, out: Path) -> None:
     from PIL import Image
 
     out.mkdir(parents=True, exist_ok=True)
-    for stem in FIGURES:
-        dst = out / f"{stem}.webp"
-        with Image.open(work / f"{stem}.png") as im:
-            if stem in LOSSLESS:
-                im.convert("RGB").save(dst, "WEBP", lossless=True, quality=100, method=6)
-            else:
-                im.convert("RGB").save(dst, "WEBP", quality=WEBP_QUALITY, method=6)
-            size = im.size
-        print(f"encode  {stem:12s} {size[0]}x{size[1]}  {dst.stat().st_size / 1024:.0f} KB")
+
+    def save(im, dst: Path, stem: str) -> None:
+        # No EXIF/ICC/XMP is passed, so the files carry no metadata.
+        if stem in LOSSLESS:
+            im.save(dst, "WEBP", lossless=True, quality=100, method=6)
+        else:
+            im.save(dst, "WEBP", quality=WEBP_QUALITY, method=6)
+        print(f"encode  {dst.name:22s} {im.size[0]}x{im.size[1]}  {dst.stat().st_size / 1024:.0f} KB")
+
+    for stem, (_width, small) in FIGURES.items():
+        with Image.open(work / f"{stem}.png") as src:
+            im = src.convert("RGB")
+        save(im, out / f"{stem}.webp", stem)
+        if small:
+            h = round(im.size[1] * small / im.size[0])
+            save(im.resize((small, h), Image.LANCZOS), out / f"{stem}-{small}w.webp", stem)
 
 
 def main() -> None:

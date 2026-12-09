@@ -27,6 +27,9 @@
     try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* autoplay refused */ }
   }
 
+  // Images wider than about 900 px also come as an 800 px variant (m.s); the full file is the zoom target.
+  function srcset(m) { return m.s ? m.s + " 800w, " + m.src + " " + m.w + "w" : null; }
+
   /* ---------- small DOM helper ---------- */
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -158,7 +161,8 @@
         v.muted = true; // the property, not only the attribute, allows muted autoplay
         return v;
       }
-      return el("img", { src: m.src, width: m.w, height: m.h, alt: alt, decoding: "async" });
+      return el("img", { src: m.src, srcset: srcset(m), sizes: m.s ? "(max-width: 720px) 90vw, 400px" : null, // as the first scene in index.html
+        width: m.w, height: m.h, alt: alt, decoding: "async" });
     }
     function running() { return !paused && visible && !document.hidden; }
     function syncVideos() { $$("video", box).forEach(function (v) { if (running()) play(v); else v.pause(); }); }
@@ -183,7 +187,7 @@
     function setBackdrop(s) {
       if (backdrops.length < 2) return;
       bd = 1 - bd;
-      backdrops[bd].style.backgroundImage = "url(\"" + (s.orig.poster || s.orig.src) + "\")";
+      backdrops[bd].style.backgroundImage = "url(\"" + (s.orig.poster || s.orig.s || s.orig.src) + "\")";
       backdrops[bd].classList.add("on");
       backdrops[1 - bd].classList.remove("on");
     }
@@ -394,10 +398,12 @@
     return pre;
   }
 
-  function mediaNode(m) {
+  // sizes: the width an image takes in its grid, so phones and 1x screens fetch the 800 px variant.
+  function mediaNode(m, sizes) {
     var fig = el("figure", { cls: m.t === "video" || m.t === "audio" || m.t === "table" || m.t === "pre" ? "wide" : "" });
     if (m.t === "img") {
-      fig.appendChild(el("a", { href: m.src }, [el("img", { src: m.src, width: m.w, height: m.h, loading: "lazy", decoding: "async", alt: m.cap || "example image" })]));
+      fig.appendChild(el("a", { href: m.src }, [el("img", { src: m.src, srcset: srcset(m), sizes: m.s ? sizes : null,
+        width: m.w, height: m.h, loading: "lazy", decoding: "async", alt: m.cap || "example image" })]));
     } else if (m.t === "video") {
       var v = el("video", { src: m.src, poster: m.poster, width: m.w, height: m.h, controls: true, preload: "none", playsinline: true, "aria-label": m.cap || "example video" });
       if (mediaIO) mediaIO.observe(v);
@@ -418,7 +424,9 @@
   }
 
   function mediaGrid(list) {
-    return el("div", { cls: "ex-media" }, list.map(mediaNode));
+    var imgs = list.filter(function (m) { return m.t === "img"; }).length;
+    var sizes = imgs > 1 ? "(max-width: 900px) 50vw, 270px" : "(max-width: 900px) 100vw, 540px";
+    return el("div", { cls: "ex-media" }, list.map(function (m) { return mediaNode(m, sizes); }));
   }
 
   function answersTable(ans) {

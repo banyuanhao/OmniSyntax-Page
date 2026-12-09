@@ -19,6 +19,7 @@ index.html                 the page
 assets/css/style.css       styles
 assets/js/site.js          hero showcase, scroll reveal, count-up, tabs, example viewer, BibTeX copy
 assets/js/figures.js       animated versions of the paper's figures
+assets/js/zoom.js          click/tap-to-zoom viewer for figures, figure panels and example images
 assets/favicon.svg         icon
 assets/img/*.webp          figures rendered from the paper PDFs (static fallbacks)
 assets/figs/               data and images for the animated figures (generated, see below)
@@ -47,6 +48,12 @@ fallbacks. Everything else is local.
   "Static figure" button. The animations run only while on screen and pause on request; manual navigation
   pauses them.
 - The four findings count up; sections fade in as they enter the viewport.
+- Figures, animated-figure panels and example images open at full resolution in a zoom viewer
+  (`assets/js/zoom.js`) on click or tap: "Zoom in" for a closer look, and Esc, the close button, a click on the
+  backdrop or a downward swipe to close; keyboard focus stays in the viewer and returns to the image afterwards.
+  The links still lead to the image file without JavaScript or with a modified click. Large images also come as
+  a smaller variant (`-800w`, or `-1200w` for the static figures) listed in `srcset`, so phones and 1x screens
+  download the small file and only the viewer loads the full one.
 - All motion is skipped when the reader's system asks for reduced motion: the hero then shows a complete static
   scene and nothing is hidden. The hero has a pause button, stops when scrolled out of view or when the tab is
   hidden, and example videos pause when they leave the viewport.
@@ -71,7 +78,8 @@ fallbacks. Everything else is local.
 ## Re-rendering the figures
 
 `scripts/render_figures.py` reads `figures/*.pdf` from the paper's LaTeX source directory (read only) and writes
-`assets/img/*.webp`. It needs PyMuPDF for rendering and Pillow for WebP encoding:
+`assets/img/*.webp` at 2400 px wide (twice the widest display width; the score heatmap at 1300 px), plus a
+1200 px variant `<name>-1200w.webp` for `srcset`. It needs PyMuPDF for rendering and Pillow for WebP encoding:
 
 ```bash
 python3 scripts/render_figures.py --paper PATH/TO/PAPER_SOURCE
@@ -95,3 +103,8 @@ python3 scripts/extract_figures.py --stage build                                
 ```
 
 The build replaces `assets/figs/` (WebP images and `figs.js`); the dumps go to `.cache/figdata/`.
+
+The images embedded in the figure PDFs are small. For sharper panels, put full-resolution exports of the same
+panels, with the same framing, in `.cache/figs_hd/<figure>/<name>.webp` (or pass `--hd-dir`): the build uses
+them instead of the PDF pixels and adds an 800 px variant for on-page display. Panels without such a file keep
+the PDF pixels.

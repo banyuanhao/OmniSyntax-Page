@@ -896,3 +896,25 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
   .scx-table th { font-size: 12px; }
   .af-btn { padding: 6px 10px; }
 }
+
+/* ---------- zoom viewer (assets/js/zoom.js) ---------- */
+.figure a[href$=".webp"], .ex-media a[href] { cursor: zoom-in; }
+html.lb-open { overflow: hidden; }
+.lb { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: rgb(14 12 18 / calc(.94 * var(--lb-fade, 1))); color: #f3f1f6; }
+.lb[hidden] { display: none; }
+.motion .lb { opacity: 0; transition: opacity .2s var(--ease); }
+.motion .lb.on { opacity: 1; }
+.lb-bar { display: flex; flex: none; justify-content: flex-end; gap: 8px; padding: 10px 12px; }
+.lb-btn { min-height: 40px; padding: 0 16px; border: 1px solid rgb(255 255 255 / .3); border-radius: 999px; background: rgb(255 255 255 / .08); color: #fff; font: 600 13px/1 var(--sans); transition: background .2s; }
+.lb-btn:hover { background: rgb(255 255 255 / .2); }
+.lb-btn[hidden] { display: none; }
+.lb-close { width: 40px; padding: 0; font-size: 24px; font-weight: 400; }
+.lb-stage { display: flex; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lb-img { flex: none; max-width: none; margin: auto; border-radius: 4px; background: #fff center / 100% 100% no-repeat; box-shadow: 0 12px 40px rgb(0 0 0 / .45); cursor: zoom-in; }
+.lb.zoomed .lb-img { cursor: zoom-out; }
+.lb-cap { flex: none; max-width: 900px; max-height: 22vh; margin: 0 auto; padding: 10px 16px 14px; overflow: auto; color: #d8d3df; font-size: var(--fs-sm); line-height: 1.5; text-align: center; }
+.lb-cap[hidden] { display: none; }
+@media (max-width: 720px) {
+  .lb-bar { padding: 8px; }
+  .lb-cap { max-height: 18vh; font-size: 12.5px; }
+}

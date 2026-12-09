@@ -12,6 +12,12 @@ Two stages, so they can run under different interpreters if needed:
   build    Pure Python + Pillow: parses those dumps with one small layout parser per figure, writes the images as
            WebP to assets/figs/<figure>/ and the structured data to assets/figs/figs.js.
 
+Sharper panels: the images embedded in the PDFs are small. When --hd-dir holds <figure>/<stem>.webp, a
+full-resolution export of the same panel with the same framing (made from the original media and checked against
+the PDF pixels), the build uses that file instead, and for files wider than 900 px also writes an 800 px variant
+<stem>-800w.webp (the "s" field) for on-page display; the full file is what the zoom viewer opens. Panels without
+such a file keep the PDF pixels.
+
 Usage:
   python3 scripts/extract_figures.py --paper PATH/TO/PAPER_SOURCE --stage extract   # needs PyMuPDF
   python3 scripts/extract_figures.py --stage build                                  # needs Pillow
@@ -29,7 +35,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 FIGS = ["modalities", "scores", "bench_icq", "bench_av50", "bench_mmqa", "bench_mmqa_2", "bench_msqa",
         "bench_ditto", "bench_mmsi"]
-WEBP_QUALITY = 82
+WEBP_QUALITY = 90  # PDF pixels are small; keep them close to lossless
+HD_QUALITY = 88
+SMALL_W = 800  # width of the on-page variant of a full-resolution panel
+HD_DIR: Path | None = None  # set by main(); <prefix>/<stem>.webp full-resolution panels
 INK, BLUE, RED, GREEN, GREY = "#1f2328", "#1559b0", "red", "#1a7f37", "grey"
 
 
@@ -190,10 +199,24 @@ class Images:
         from PIL import Image
 
         dst = self.out / f"{stem}.webp"
+        src = f"assets/figs/{self.prefix}/{stem}.webp"
+        hd = HD_DIR / self.prefix / f"{stem}.webp" if HD_DIR else None
+        if hd and hd.is_file():
+            with Image.open(hd) as im:
+                full = im.convert("RGB")
+            # Re-encoded here so the page copy carries no metadata whatever the staged file holds.
+            full.save(dst, "WEBP", quality=HD_QUALITY, method=6)
+            self.written.append(dst)
+            cell = dict(src=src, w=full.size[0], h=full.size[1])
+            if full.size[0] > 900:
+                small = full.resize((SMALL_W, round(full.size[1] * SMALL_W / full.size[0])), Image.LANCZOS)
+                small.save(self.out / f"{stem}-{SMALL_W}w.webp", "WEBP", quality=HD_QUALITY, method=6)
+                cell["s"] = f"assets/figs/{self.prefix}/{stem}-{SMALL_W}w.webp"
+            return cell
         with Image.open(self.work / img["file"]) as im:
             im.convert("RGB").save(dst, "WEBP", quality=WEBP_QUALITY, method=6)
         self.written.append(dst)
-        return dict(src=f"assets/figs/{self.prefix}/{stem}.webp", w=img["w"], h=img["h"])
+        return dict(src=src, w=img["w"], h=img["h"])
 
     def caption(self, img):
         x0, y0, x1, y1 = img["bbox"]
@@ -292,7 +315,7 @@ def parse_av50(work, out):
         media = media_rows(I, f"i{n}", y0, y0 + 98)
         for row in media:
             for cell in row["cells"]:
-                cell["kind"] = "spec" if cell["w"] > 500 else "frame"
+                cell["kind"] = "spec" if cell["w"] > 2.5 * cell["h"] else "frame"  # spectrograms are much wider
         ty = y0 + 95
         q = paragraphs(I.text_in(0, 180, ty, y1))
         hdr_y = min(s["y"] for s in I.text_in(180, 365, ty, y1) if s["t"].startswith("program:"))
@@ -500,13 +523,20 @@ def parse_mmsi(work, out):
 # replaces --out). Keyed by panel and item index; "from" is the figure step at which the clip appears.
 CLIP_DIR = "assets/figclips"
 CLIPS = {
-    "avi": [[("original", "Original video, 150 s, with audio", "video", 426, 240, 2),
-             ("replay", "Replay of the GPT-6-Astra video program (no audio)", "video", 426, 240, 4)]] * 3,
-    "av": [[("original", "Original clip, with audio", "video", 480, 270, 2),
-            ("replay", "Replay of the Claude Opus 5.5 video program (muted)", "video", 320, 180, 4),
-            ("replay-audio", "Replay of the Claude Opus 5.5 audio program", "audio", 0, 0, 4)]] * 2,
-    "ir": [[("episode", "Recording of the encoded-scene-code episode (external and wrist cameras)", "video", 640, 180, 2)]] * 2,
+    "avi": [[("original", "Original video, 150 s, with audio", "video", 2),
+             ("replay", "Replay of the GPT-6-Astra video program (no audio)", "video", 4)]] * 3,
+    "av": [[("original", "Original clip, with audio", "video", 2),
+            ("replay", "Replay of the Claude Opus 5.5 video program (muted)", "video", 4),
+            ("replay-audio", "Replay of the Claude Opus 5.5 audio program", "audio", 4)]] * 2,
+    "ir": [[("episode", "Recording of the encoded-scene-code episode (external and wrist cameras)", "video", 2)]] * 2,
 }
+
+
+def image_size(path: Path) -> tuple[int, int]:
+    from PIL import Image
+
+    with Image.open(path) as im:
+        return im.size
 
 
 def add_clips(bench: dict, out: Path) -> None:
@@ -514,7 +544,7 @@ def add_clips(bench: dict, out: Path) -> None:
     for key, per_item in CLIPS.items():
         for n, (item, clips) in enumerate(zip(bench[key]["items"], per_item)):
             item["clips"] = []
-            for stem, label, kind, w, h, step in clips:
+            for stem, label, kind, step in clips:
                 name = f"{key}-{n + 1}-{stem}"
                 ext = ".m4a" if kind == "audio" else ".mp4"
                 src = f"{CLIP_DIR}/{name}{ext}"
@@ -522,7 +552,9 @@ def add_clips(bench: dict, out: Path) -> None:
                     raise SystemExit(f"missing clip {src}")
                 clip = dict(src=src, label=label, kind=kind, step=step)
                 if kind == "video":
-                    clip.update(w=w, h=h, poster=f"{CLIP_DIR}/{name}-poster.webp")
+                    poster = f"{CLIP_DIR}/{name}-poster.webp"
+                    w, h = image_size(root / poster)  # posters have the video's frame size
+                    clip.update(w=w, h=h, poster=poster)
                 item["clips"].append(clip)
 
 
@@ -549,7 +581,11 @@ def main() -> None:
     ap.add_argument("--stage", choices=["extract", "build"], required=True)
     ap.add_argument("--work-dir", type=Path, default=REPO / ".cache" / "figdata")
     ap.add_argument("--out", type=Path, default=REPO / "assets" / "figs")
+    ap.add_argument("--hd-dir", type=Path, default=REPO / ".cache" / "figs_hd",
+                    help="full-resolution panels <figure>/<stem>.webp to use instead of the PDF pixels")
     args = ap.parse_args()
+    global HD_DIR
+    HD_DIR = args.hd_dir if args.hd_dir and args.hd_dir.is_dir() else None
     if args.stage == "extract":
         if args.paper is None:
             ap.error("--paper is required for the extract stage")

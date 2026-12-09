@@ -24,8 +24,12 @@
     (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return n;
   }
+  // Panels wider than about 900 px also come as an 800 px variant (m.s), which is all a panel needs on
+  // screen; the full file opens in the zoom viewer.
   function img(m, alt) {
-    return el("img", { src: m.src, width: m.w, height: m.h, alt: alt || "", loading: "lazy", decoding: "async" });
+    return el("img", { src: m.src, srcset: m.s ? m.s + " 800w, " + m.src + " " + m.w + "w" : null,
+      sizes: m.s ? "(max-width: 720px) 50vw, 360px" : null,
+      width: m.w, height: m.h, alt: alt || "", loading: "lazy", decoding: "async" });
   }
   function empty(n) { while (n.firstChild) n.removeChild(n.firstChild); }
 
@@ -81,6 +85,10 @@
     var comp = build(stage, lead, fig);
     var player = comp.player;
     if (!motion || comp.noPlay) playBtn.hidden = true;
+    // Opening a panel in the zoom viewer pauses the figure, so it is unchanged afterwards.
+    stage.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("a[href]")) pauseFor(player);
+    }, true);
     fig.classList.add("is-enhanced");
 
     function stopMedia() {
@@ -226,7 +234,7 @@
     var box = el("div", { cls: cls, style: { "--ar": (list[0].w / list[0].h).toFixed(4) } });
     list.forEach(function (m, k) {
       var f = el("figure", { cls: "mc-layer", style: { "--k": String(k), "--ar": (m.w / m.h).toFixed(4) } },
-        [img(m, label + (m.cap ? " (" + m.cap + ")" : ""))]);
+        [el("a", { href: m.src, tabindex: "-1" }, [img(m, label + (m.cap ? " (" + m.cap + ")" : ""))])]);
       if (m.cap) f.appendChild(el("figcaption", { text: m.cap }));
       box.appendChild(f);
     });
