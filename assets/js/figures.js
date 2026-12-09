@@ -242,8 +242,8 @@
     D.modalities.forEach(function (m) {
       var code = codeBlock(m.code, "mc-code");
       codes.push(code);
-      rows.appendChild(el("article", { cls: "mr k-" + m.kind, "aria-label": m.name + ", " + m.data }, [
-        el("header", { cls: "mr-head" }, [el("h4", { text: m.name }), el("span", { text: m.data })]),
+      rows.appendChild(el("article", { cls: "mr k-" + m.kind, "aria-label": m.name }, [
+        el("header", { cls: "mr-head" }, [el("h4", { text: m.name })]),
         el("div", { cls: "mr-pane orig", "data-from": "1" }, [stack(m.orig, m.kind, m.name + " source")]),
         el("div", { cls: "mr-pane prog", "data-from": "2" }, [
           el("p", { cls: "mr-lang" }, [m.lang, el("b", { text: m.size })]), code]),

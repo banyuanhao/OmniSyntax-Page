@@ -9,11 +9,11 @@
 <meta property="og:title" content="OmniSyntax: Code as a Unified Multimodal Representation for Agents">
 <meta property="og:description" content="A training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#121016">
+<meta name="theme-color" content="#fcfbf8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp">
 <script defer src="assets/js/site.js"></script>
@@ -48,11 +48,24 @@
       <span class="hero-title">Code as a Unified Multimodal Representation for Agents</span>
     </h1>
     <p class="hero-tagline">A training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs.</p>
-    <div class="hero-actions">
-      <!-- Paper / arXiv / Code: replace these disabled buttons with links when they are public. -->
-      <button class="button button-light" type="button" disabled>Paper <small>coming soon</small></button>
-      <button class="button button-ghost" type="button" disabled>arXiv <small>coming soon</small></button>
-      <button class="button button-ghost" type="button" disabled>Code <small>coming soon</small></button>
+    <div class="hero-meta">
+      <p class="authors">
+        <span class="author">Yuanhao Ban<sup>1,*</sup></span>
+        <span class="author">Hengguang Zhou<sup>1,*</sup></span>
+        <span class="author">Jiaqi Feng<sup>2</sup></span>
+        <span class="author">Xiaohuan Pei<sup>1</sup></span>
+        <span class="author">Justin Cui<sup>1</sup></span>
+        <span class="author">Cho-Jui Hsieh<sup>1</sup></span>
+      </p>
+      <p class="affiliations"><span><sup>1</sup>University of California, Los Angeles</span> <span><sup>2</sup>Tsinghua University</span></p>
+      <p class="equal-note"><sup>*</sup>Equal contribution</p>
+      <p class="author-emails"><a href="mailto:banyh2000@gmail.com">banyh2000@gmail.com</a><span aria-hidden="true">&middot;</span><a href="mailto:hgzhou42@g.ucla.edu">hgzhou42@g.ucla.edu</a></p>
+      <div class="resource-links">
+        <!-- Resource links: replace these disabled buttons with arXiv / PDF / Code links. -->
+        <button class="button resource-button" type="button" disabled>arXiv <small>coming soon</small></button>
+        <button class="button resource-button" type="button" disabled>PDF <small>coming soon</small></button>
+        <button class="button resource-button" type="button" disabled>Code <small>coming soon</small></button>
+      </div>
     </div>
 
     <section class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Real examples: original input, the program written for it, and its replay without the source">
@@ -118,60 +131,34 @@
         <p class="eyebrow">Key results</p>
         <h2 id="findings-title">Four findings</h2>
       </div>
-      <p>We test three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, both as the reconstructor that writes the programs and as the solver that reads them, in all nine pairings, on five existing multimodal benchmarks (described below). Each card links to examples or tables on this page.</p>
+      <p>We test three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, both as the reconstructor that writes the programs and as the solver that reads them, on OmniRead, which tests five cross-modal scenarios.</p>
     </div>
     <ol class="four">
       <li class="four-card">
         <span class="four-n">01</span>
         <h3>Programs let a solver use information from a modality it cannot process directly.</h3>
         <p class="four-big"><span class="count" data-to="50.0">50.0</span>% <span class="four-arrow" aria-hidden="true">&rarr;</span><span class="sr-only">to</span> <span class="count" data-to="68.0">68.0</span>%</p>
-        <p>GPT-6-Astra cannot take audio as input natively. Given the audio code reconstructed by Claude Opus 5.5, its accuracy increases from 50.0% to 68.0%, comparable to the native multimodal model Gemini 4 Argon (64.0% on the original audio and video).</p>
-        <a class="four-link" href="#examples" data-tab="av">See audio-video examples <span aria-hidden="true">&rarr;</span></a>
+        <p>GPT-6-Astra cannot take audio as input natively. Given the audio code reconstructed by Claude Opus 5.5, its accuracy increases from 50.0% to 68.0%, comparable to the native multimodal model Gemini 4 Argon.</p>
       </li>
       <li class="four-card">
         <span class="four-n">02</span>
         <h3>Reasoning over programs can improve cross-modal fusion.</h3>
-        <p class="four-big">+<span class="count" data-to="3.0">3.0</span> <span class="four-sep">/</span> +<span class="count" data-to="4.0">4.0</span> <span class="four-sep">/</span> +<span class="count" data-to="16.7">16.7</span></p>
+        <p class="four-big four-trio"><span class="tri">+<span class="count" data-to="3.0">3.0</span><small>image&ndash;table</small></span><span class="tri">+<span class="count" data-to="4.0">4.0</span><small>image&ndash;3D</small></span><span class="tri">+<span class="count" data-to="16.7">16.7</span><small>image&ndash;robot</small></span></p>
         <p>Compared with its performance on the original inputs, GPT-6-Astra gains 3.0, 4.0 and 16.7 points on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion, respectively.</p>
-        <a class="four-link" href="#examples" data-tab="ir">See robot examples <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">03</span>
         <h3>Programs transfer across models without adaptation.</h3>
         <p class="four-big"><span class="count" data-to="68.0">68.0</span>% <span class="four-sep">vs.</span> <span class="count" data-to="62.0">62.0</span>%</p>
         <p>On audio-video tasks, GPT-6-Astra achieves 68.0% accuracy reading programs written by Claude Opus 5.5, compared with 62.0% reading its own.</p>
-        <a class="four-link" href="#main-table">See the pairwise table <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">04</span>
         <h3>Native modality support does not guarantee that a model can write or interpret OmniSyntax programs well.</h3>
         <p class="four-big">&minus;<span class="count" data-to="12.4">12.4</span> <span class="four-sep">points</span></p>
         <p>Although Gemini 4 Argon accepts every modality in these benchmarks, its programs score 12.4 points below those written by GPT-6-Astra, averaged over the three solvers.</p>
-        <a class="four-link" href="#results">See the overall scores <span aria-hidden="true">&rarr;</span></a>
       </li>
     </ol>
-  </div>
-</section>
-
-<section class="paper-intro" id="authors" aria-label="Authors and resources">
-  <div class="shell">
-    <p class="authors">
-      <span class="author">Yuanhao Ban<sup>1,*</sup></span>
-      <span class="author">Hengguang Zhou<sup>1,*</sup></span>
-      <span class="author">Jiaqi Feng<sup>2</sup></span>
-      <span class="author">Xiaohuan Pei<sup>1</sup></span>
-      <span class="author">Justin Cui<sup>1</sup></span>
-      <span class="author">Cho-Jui Hsieh<sup>1</sup></span>
-    </p>
-    <p class="affiliations"><span><sup>1</sup>University of California, Los Angeles</span> <span><sup>2</sup>Tsinghua University</span></p>
-    <p class="equal-note"><sup>*</sup>Equal contribution</p>
-    <p class="author-emails"><a href="mailto:banyh2000@gmail.com">banyh2000@gmail.com</a><span aria-hidden="true">&middot;</span><a href="mailto:hgzhou42@g.ucla.edu">hgzhou42@g.ucla.edu</a></p>
-    <div class="resource-links">
-      <!-- Resource links: replace these disabled buttons with arXiv / PDF / Code links. -->
-      <button class="button resource-button" type="button" disabled>arXiv <small>coming soon</small></button>
-      <button class="button resource-button" type="button" disabled>PDF <small>coming soon</small></button>
-      <button class="button resource-button" type="button" disabled>Code <small>coming soon</small></button>
-    </div>
   </div>
 </section>
 
@@ -304,6 +291,11 @@
         </tbody>
       </table>
     </div>
+
+    <figure class="figure mods-figure" data-anim="modalities">
+      <a href="assets/img/modalities.webp"><img src="assets/img/modalities.webp" width="2000" height="2605" loading="lazy" decoding="async" alt="Six rows, one per modality (audio, video, image, 3D scan, multi-view, robot). Each row shows the original observation on the left, an excerpt of the program written by the reconstructor in the middle, and the replay rendered from that program without the source on the right."></a>
+      <figcaption><b>OmniSyntax encodes every modality as a program.</b> From left to right: the original observation, an excerpt of the final program, and the replay obtained by executing the program. Audio is shown as log-mel spectrograms on shared axes and video as frames at the same timestamps in three shots; 3D, multi-view and robot replays are rendered from the source cameras.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -316,11 +308,6 @@
       </div>
       <p>OmniRead tests two properties of the code representation: whether task-blind programs preserve what a task needs to match or surpass raw media, and whether they transfer across solvers, including solvers without native modality encoders. It combines five existing benchmarks, each with at least two modalities.</p>
     </div>
-
-    <figure class="figure" data-anim="modalities">
-      <a href="assets/img/modalities.webp"><img src="assets/img/modalities.webp" width="2000" height="2605" loading="lazy" decoding="async" alt="Six rows, one per modality (audio, video, image, 3D scan, multi-view, robot). Each row shows the original observation on the left, an excerpt of the program written by the reconstructor in the middle, and the replay rendered from that program without the source on the right."></a>
-      <figcaption><b>OmniSyntax encodes every modality as a program.</b> From left to right: the original observation, an excerpt of the final program, and the replay obtained by executing the program. Audio is shown as log-mel spectrograms on shared axes and video as frames at the same timestamps in three shots; 3D, multi-view and robot replays are rendered from the source cameras.</figcaption>
-    </figure>
 
     <h3 class="sub">Five tasks</h3>
     <ul class="tasks">
