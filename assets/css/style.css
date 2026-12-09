@@ -333,6 +333,7 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
 .finding .num { color: var(--accent-dark); font-weight: 700; }
 
 /* ---------- example viewer ---------- */
+.ex-more { margin: 44px 0 14px; padding-top: 18px; border-top: 1px solid var(--rule-2); font-size: var(--fs-lg); font-weight: 500; }
 .ex-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 16px; }
 .nav-btn { min-width: 44px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--rule-2); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font: 500 13px/1 var(--mono); transition: border-color .2s, color .2s; }
 .nav-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
