@@ -241,16 +241,14 @@ button:disabled { cursor: not-allowed; }
    (subtitle, 500, -.015em), so 5vw and 2.5vw always fit inside the shell; the desktop sizes above are kept. */
 .work-intro h2 { font-size: min(clamp(26px, 3.7vw, 46px), 5vw); white-space: nowrap; text-wrap: nowrap; }
 @media (min-width: 521px) { .intro-subtitle { font-size: min(clamp(17px, 1.75vw, 21px), 2.5vw); white-space: nowrap; } }
-/* Two contributions, stacked full-width rows. Each sentence measures ~56 em in Space Grotesk, so it stays on one line from
-   960 px up at min(18.5px, 1.42vw) and wraps normally below. */
-.contributions { display: flex; flex-direction: column; gap: 14px; margin-top: 44px; }
-.contribution { display: flex; align-items: baseline; gap: 18px; padding: 18px 26px; border: 1px solid rgb(255 255 255 / .85); border-radius: var(--radius); background: rgb(255 255 255 / .66); box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-.contribution:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.contrib-n { flex: none; color: var(--violet); font: 600 13px/1 var(--mono); letter-spacing: .08em; }
+/* Two contributions as two plain lines of text, each starting with its number. A line is ~58.5 em in Space Grotesk
+   (number included), so it stays on one line from 960 px up at min(18.5px, 1.5vw) and wraps normally below. */
+.contributions { margin: 40px 0 0; padding: 0; list-style: none; }
+.contribution { margin: 0; padding: 5px 0; color: #33263f; font: 500 17px/1.55 var(--display); letter-spacing: -.01em; }
+.contrib-n { display: inline-block; min-width: 2.1em; margin-right: 10px; color: var(--violet); font: 600 .82em/1 var(--mono); letter-spacing: .06em; }
 .contribution:nth-child(2) .contrib-n { color: var(--avocado-dark); }
-.contribution p { margin: 0; min-width: 0; color: #33263f; font: 500 17px/1.5 var(--display); letter-spacing: -.01em; }
 .contribution strong { color: var(--violet-dark); font-weight: 700; }
-@media (min-width: 960px) { .contribution p { font-size: min(18.5px, 1.42vw); white-space: nowrap; } }
+@media (min-width: 960px) { .contribution { font-size: min(18.5px, 1.5vw); white-space: nowrap; } }
 
 /* ---------- sections ---------- */
 .section { padding: 96px 0; border-bottom: 1px solid var(--rule); }
