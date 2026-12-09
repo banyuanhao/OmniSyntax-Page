@@ -342,32 +342,6 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
 .equal-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .resource-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 
-/* ---------- original vs. replay sliders ---------- */
-.compare-rows { display: grid; gap: 26px; }
-.compare-row { display: flex; gap: 22px; }
-.compare { flex: var(--ar) 1 0; min-width: 0; margin: 0; }
-.compare-stage {
-  --pos: 50%;
-  position: relative; aspect-ratio: var(--ar); overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius);
-  background: #f1eff4; box-shadow: var(--shadow); cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none;
-}
-.compare-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.compare-top { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-.compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); pointer-events: none; }
-.compare-knob { position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-lg); transition: transform .2s var(--ease); }
-.compare-stage.dragging .compare-knob { transform: scale(1.12); }
-.compare-knob::before, .compare-knob::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; margin-top: -5px; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.compare-knob::before { left: 9px; border-right: 6px solid var(--violet-dark); }
-.compare-knob::after { right: 9px; border-left: 6px solid var(--violet-dark); }
-.compare-tag { position: absolute; top: 10px; z-index: 1; padding: 3px 8px; border-radius: 6px; background: rgb(18 16 22 / .74); color: #fff; font: 600 11px/1.4 var(--mono); pointer-events: none; }
-.compare-tag.l { left: 10px; }
-.compare-tag.r { right: 10px; background: rgb(86 50 136 / .9); }
-.compare-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.js .compare-range { pointer-events: none; }
-.compare-stage:focus-within { outline: 3px solid var(--avocado); outline-offset: 3px; }
-.compare figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.compare figcaption b { color: var(--ink); font-weight: 600; }
-
 /* ---------- benchmark ---------- */
 .tasks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .task { display: flex; flex-direction: column; min-width: 0; padding: 22px 20px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
@@ -487,7 +461,7 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
 .copy-button { min-height: 42px; padding: 9px 18px; border: 1px solid var(--rule-2); border-radius: 10px; background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 600; transition: border-color .2s, color .2s, background .2s; }
 .copy-button:hover { border-color: var(--violet); color: var(--violet-dark); }
 .citation-code { margin: 0; padding: 24px 26px; overflow-x: auto; border-radius: var(--radius); background: #18151d; color: #ece6f4; font: 13.5px/1.75 var(--mono); box-shadow: var(--shadow); }
-.footer { padding: 30px 0 44px; color: var(--muted); font-size: 13px; }
+.footer { padding: 30px 0 44px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; }
 .footer-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font: 700 15px/1 var(--display); }
 
@@ -515,8 +489,6 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
   .sc-rep { grid-area: rep; }
   .sc-code { grid-area: code; }
   .sc-pre { flex: none; height: 176px; }
-  .compare-row { flex-direction: column; }
-  .compare { flex: none; }
 }
 @media (max-width: 720px) {
   :root { --gutter: 16px; }

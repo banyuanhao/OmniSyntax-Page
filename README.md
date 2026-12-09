@@ -17,7 +17,7 @@ Opening `index.html` directly from disk also works.
 ```
 index.html                 the page
 assets/css/style.css       styles
-assets/js/site.js          hero showcase, scroll reveal, count-up, compare sliders, tabs, example viewer, BibTeX copy
+assets/js/site.js          hero showcase, scroll reveal, count-up, tabs, example viewer, BibTeX copy
 assets/js/figures.js       animated versions of the paper's figures
 assets/favicon.svg         icon
 assets/img/*.webp          figures rendered from the paper PDFs (static fallbacks)
@@ -36,7 +36,6 @@ fallbacks. Everything else is local.
 
 - The hero cycles through five real examples: the original input, its program typed out line by line, and the
   source-free replay. Data for the scenes is the JSON block at the end of `index.html` (`#showcase-data`).
-- The "Original vs. replay" sliders sweep once when they scroll into view, then follow the pointer or arrow keys.
 - The paper's large figures are rebuilt as animated components (`assets/js/figures.js`):
   - the method overview, panels (a) to (g) in HTML, stepped through in order with a running caption;
   - the modality figure, row by row: source, program typed out, then the replay;

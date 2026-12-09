@@ -1,4 +1,4 @@
-// OmniSyntax project page: hero showcase, scroll reveal, count-up, compare sliders,
+// OmniSyntax project page: hero showcase, scroll reveal, count-up,
 // tabs, example viewer and BibTeX copy. Vanilla JS; no dependencies.
 (function () {
   "use strict";
@@ -86,7 +86,7 @@
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
     $$(".section-head, .contribution, .four-card, .paper-intro .shell, .pipeline, .figure, .equation, .card, h3.sub, " +
-       ".table-wrap, .compare, .task, .table-note, .tablist, .finding, .ablation, .citation-code").forEach(function (n) {
+       ".table-wrap, .task, .table-note, .tablist, .finding, .ablation, .citation-code").forEach(function (n) {
       if (n.closest(".hero, .tabpanel, .reveal")) return;
       var p = n.parentNode;
       var k = p._reveals = (p._reveals || 0) + 1;
@@ -335,63 +335,6 @@
     document.addEventListener("visibilitychange", refresh);
     refresh();
   })();
-
-  /* ---------- original vs. replay sliders ---------- */
-  $$(".compare-stage").forEach(function (stage) {
-    var range = $(".compare-range", stage);
-    var touched = false, dragging = false, anim = null;
-    function set(p) {
-      p = Math.max(0, Math.min(100, p));
-      stage.style.setProperty("--pos", p.toFixed(2) + "%");
-      if (range) {
-        range.value = String(Math.round(p));
-        range.setAttribute("aria-valuetext", Math.round(p) + "% original, " + (100 - Math.round(p)) + "% replay");
-      }
-    }
-    function at(e) {
-      var r = stage.getBoundingClientRect();
-      return r.width ? (e.clientX - r.left) / r.width * 100 : 50;
-    }
-    function interrupt() { touched = true; if (anim !== null) { caf(anim); anim = null; } }
-    stage.addEventListener("pointerdown", function (e) {
-      if (e.button) return;
-      interrupt();
-      dragging = true;
-      stage.classList.add("dragging");
-      if (stage.setPointerCapture && e.pointerId !== undefined) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
-      set(at(e));
-    });
-    stage.addEventListener("pointermove", function (e) { if (dragging) set(at(e)); });
-    function end() { dragging = false; stage.classList.remove("dragging"); }
-    stage.addEventListener("pointerup", end);
-    stage.addEventListener("pointercancel", end);
-    stage.addEventListener("lostpointercapture", end);
-    if (range) {
-      range.addEventListener("input", function () { interrupt(); set(parseFloat(range.value)); });
-      range.addEventListener("focus", interrupt);
-    }
-    set(50);
-
-    // A short demonstration sweep each time the pair scrolls into view, until the reader takes over.
-    function sweep() {
-      if (touched || anim !== null) return;
-      var t0 = null, dur = 3400;
-      function frame(ts) {
-        if (touched) return;
-        if (t0 === null) t0 = ts;
-        var k = Math.min(1, (ts - t0) / dur);
-        var e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
-        if (k < 1) { set(50 + 36 * Math.sin(e * Math.PI * 2)); anim = raf(frame); }
-        else { set(50); anim = null; }
-      }
-      anim = raf(frame);
-    }
-    if (motion && hasIO) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { if (e.isIntersecting) setTimeout(sweep, 350); });
-      }, { threshold: 0.6 }).observe(stage);
-    }
-  });
 
   /* ---------- tabs ---------- */
   var tabSelectors = {};

@@ -89,7 +89,6 @@
       <a href="#findings">Findings</a>
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
-      <a href="#replays">Replays</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#results">Results</a>
       <a href="#ablations">Ablations</a>
@@ -346,65 +345,7 @@
   </div>
 </section>
 
-<section class="section" id="replays" aria-labelledby="replays-title">
-  <div class="shell">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Source-free replay</p>
-        <h2 id="replays-title">Original vs. replay</h2>
-      </div>
-      <p>Each pair is an original input and the render of the program written for it, executed without access to the source. Drag the handle, or focus it and use the arrow keys, to compare.</p>
-    </div>
-    <div class="compare-rows">
-      <div class="compare-row">
-        <figure class="compare" style="--ar:1">
-          <div class="compare-stage" style="--ar:1">
-            <img class="compare-base" src="assets/examples/avi/avi-003.webp" width="640" height="640" loading="lazy" decoding="async" alt="Replay: three lions in an enclosure, rendered from a Canvas program">
-            <img class="compare-top" src="assets/examples/avi/avi-001.webp" width="640" height="640" loading="lazy" decoding="async" alt="Original: photograph of three lions in an enclosure">
-            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
-            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
-            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): lions query image">
-          </div>
-          <figcaption><b>Image</b> &middot; ICQ-Highlight query image &middot; Canvas JavaScript by GPT-6-Astra</figcaption>
-        </figure>
-        <figure class="compare" style="--ar:1.6667">
-          <div class="compare-stage" style="--ar:1.6667">
-            <img class="compare-base" src="assets/examples/it/it-002.webp" width="1000" height="600" loading="lazy" decoding="async" alt="Replay: Canvas renders of 13 candidate images in the same numbered grid">
-            <img class="compare-top" src="assets/examples/it/it-001.webp" width="1000" height="600" loading="lazy" decoding="async" alt="Original: 13 numbered candidate images">
-            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
-            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
-            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): MultiModalQA candidate images">
-          </div>
-          <figcaption><b>Images for a table question</b> &middot; MultiModalQA candidates, one program each &middot; Canvas JavaScript by GPT-6-Astra</figcaption>
-        </figure>
-      </div>
-      <div class="compare-row">
-        <figure class="compare" style="--ar:1.3333">
-          <div class="compare-stage" style="--ar:1.3333">
-            <img class="compare-base" src="assets/examples/i3d/i3d-036.webp" width="320" height="240" loading="lazy" decoding="async" alt="Replay: Blender render of the room program from the isometric camera">
-            <img class="compare-top" src="assets/examples/i3d/i3d-031.webp" width="320" height="240" loading="lazy" decoding="async" alt="Original: isometric projection of a scanned room point cloud">
-            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
-            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
-            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): scanned room">
-          </div>
-          <figcaption><b>3D scan</b> &middot; MSQA room, isometric view &middot; Blender Python by GPT-6-Astra</figcaption>
-        </figure>
-        <figure class="compare" style="--ar:1.7778">
-          <div class="compare-stage" style="--ar:1.7778">
-            <img class="compare-base" src="assets/examples/ir/ir-054.webp" width="480" height="270" loading="lazy" decoding="async" alt="Replay: render of the robot scene program from the external camera">
-            <img class="compare-top" src="assets/examples/ir/ir-050.webp" width="480" height="270" loading="lazy" decoding="async" alt="Original: external camera image of the robot arm and table">
-            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
-            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
-            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): robot scene">
-          </div>
-          <figcaption><b>Robot scene</b> &middot; Ditto-Bench external camera, first decision &middot; scene code by GPT-6-Astra</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-soft" id="benchmark" aria-labelledby="benchmark-title">
+<section class="section" id="benchmark" aria-labelledby="benchmark-title">
   <div class="shell">
     <div class="section-head">
       <div>
@@ -501,7 +442,7 @@
   </div>
 </section>
 
-<section class="section" id="results" aria-labelledby="results-title">
+<section class="section section-soft" id="results" aria-labelledby="results-title">
   <div class="shell">
     <div class="section-head">
       <div>
@@ -560,7 +501,7 @@
   </div>
 </section>
 
-<section class="section section-soft" id="ablations" aria-labelledby="ablations-title">
+<section class="section" id="ablations" aria-labelledby="ablations-title">
   <div class="shell">
     <div class="section-head">
       <div>
@@ -641,7 +582,7 @@
   </div>
 </section>
 
-<section class="section" id="examples" aria-labelledby="examples-title">
+<section class="section section-soft" id="examples" aria-labelledby="examples-title">
   <div class="shell">
     <div class="section-head">
       <div>
@@ -671,7 +612,7 @@
   </div>
 </section>
 
-<section class="section section-soft" id="citation" aria-labelledby="citation-title">
+<section class="section" id="citation" aria-labelledby="citation-title">
   <div class="shell">
     <div class="citation-header">
       <div>
