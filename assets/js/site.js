@@ -399,14 +399,16 @@
     return pre;
   }
 
-  // sizes: the width an image takes in its grid, so phones and 1x screens fetch the 800 px variant.
-  function mediaNode(m, sizes) {
+  // Media are shown at full resolution: each image is the original file, displayed no wider than its own size.
+  function mediaNode(m) {
     var fig = el("figure", { cls: m.t === "video" || m.t === "audio" || m.t === "table" || m.t === "pre" ? "wide" : "" });
     if (m.t === "img") {
-      fig.appendChild(el("a", { href: m.src }, [el("img", { src: m.src, srcset: srcset(m), sizes: m.s ? sizes : null,
-        width: m.w, height: m.h, loading: "lazy", decoding: "async", alt: m.cap || "example image" })]));
+      var im = el("img", { src: m.src, width: m.w, height: m.h, loading: "lazy", decoding: "async", alt: m.cap || "example image" });
+      if (m.w) im.style.maxWidth = m.w + "px";
+      fig.appendChild(el("a", { href: m.src }, [im]));
     } else if (m.t === "video") {
       var v = el("video", { src: m.src, poster: m.poster, width: m.w, height: m.h, controls: true, preload: "none", playsinline: true, "aria-label": m.cap || "example video" });
+      if (m.w) v.style.maxWidth = Math.round(m.w * 1.5) + "px";
       if (mediaIO) mediaIO.observe(v);
       fig.appendChild(v);
     } else if (m.t === "audio") {
@@ -424,10 +426,28 @@
     return fig;
   }
 
+  // One, two or three columns, by how many images a group has; video, audio, tables and text take a full row.
   function mediaGrid(list) {
     var imgs = list.filter(function (m) { return m.t === "img"; }).length;
-    var sizes = imgs > 1 ? "(max-width: 900px) 50vw, 270px" : "(max-width: 900px) 100vw, 540px";
-    return el("div", { cls: "ex-media" }, list.map(function (m) { return mediaNode(m, sizes); }));
+    var cols = Math.max(1, Math.min(imgs, 3));
+    return el("div", { cls: "ex-media c" + cols }, list.map(mediaNode));
+  }
+
+  function pauseIn(node) {
+    $$("video, audio", node).forEach(function (m) { m.pause(); if (mediaIO && isVideo(m)) mediaIO.unobserve(m); });
+  }
+
+  // Pill buttons that switch what one slot shows (reconstructor of the replay, or episode recording).
+  function switcher(label, names, onPick, start) {
+    var btns = names.map(function (n, k) {
+      var b = el("button", { type: "button", "aria-pressed": k === start ? "true" : "false", text: n });
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        onPick(k);
+      });
+      return b;
+    });
+    return el("div", { cls: "ex-by", role: "group", "aria-label": label }, [el("span", { cls: "ex-by-l", text: label })].concat(btns));
   }
 
   function answersTable(ans) {
@@ -458,6 +478,7 @@
     var tagCls = /^Code right/.test(ex.tag) ? "chip win" : /^Original right/.test(ex.tag) ? "chip loss" : "chip";
     var head = el("div", { cls: "ex-head" }, [
       el("h3", { text: ex.label ? ex.label.charAt(0).toUpperCase() + ex.label.slice(1) : "Example " + (i + 1) }),
+      ex.paper ? el("span", { cls: "chip paper", text: "From the paper" }) : null,
       ex.tag ? el("span", { cls: tagCls, text: ex.tag }) : null,
       ex.solver ? el("span", { cls: "ex-pair" }, ["Solver ", el("b", { text: ex.solver }), " · code by ", el("b", { text: ex.recon })])
         : el("span", { cls: "ex-pair", text: "All three reconstructors and solvers" })
@@ -471,41 +492,80 @@
     var card = el("article", { cls: "ex-card" + (dir ? (dir < 0 ? " enter back" : " enter") : ""), "aria-label": "Example " + (i + 1) },
       [head, el("p", { cls: "ex-task", text: panel.dataset.task }), q]);
 
-    if ((ex.orig && ex.orig.length) || (ex.replays && ex.replays.length)) {
-      var orig = el("div", { cls: "ex-col" }, [el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })])]);
-      orig.appendChild(ex.orig.length ? mediaGrid(ex.orig) : el("p", { cls: "ex-note", text: "Not included in this export." }));
-      var rep = el("div", { cls: "ex-col rep" }, [el("h4", null, ["Program replay", el("span", { cls: "in", text: "rendered from code" })]),
+    var reps = ex.replays || [];
+    var codeBy = {};
+    (ex.code || []).forEach(function (c) { if (c.files && c.files.length) codeBy[c.by] = c; });
+    var start = 0;
+    reps.forEach(function (r, k) { if (r.by === ex.recon) start = k; });
+
+    if ((ex.orig && ex.orig.length) || reps.length) {
+      card.appendChild(el("section", { cls: "ex-sec" }, [
+        el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })]),
+        ex.orig.length ? mediaGrid(ex.orig) : el("p", { cls: "ex-note", text: "Not included in this export." })]));
+      var repSec = el("section", { cls: "ex-sec rep" }, [el("h4", null, ["Program replay", el("span", { cls: "in", text: "rendered from code" })]),
         el("p", { cls: "ex-note", text: "Rendered from the program without the source. Solvers read the code, not this render." })]);
-      if (ex.replays.length) {
-        ex.replays.forEach(function (r) {
-          if (ex.replays.length > 1 || !ex.solver) rep.appendChild(el("h5", { text: "Program by " + r.by }));
-          rep.appendChild(mediaGrid(r.media));
-        });
+      var repSlot = el("div", { cls: "ex-slot-rep" });
+      if (reps.length) {
+        var codeSlot = el("div", { cls: "ex-code" });
+        var showRep = function (k) {
+          pauseIn(repSlot);
+          repSlot.replaceChildren(mediaGrid(reps[k].media));
+          var c = codeBy[reps[k].by];
+          var nodes = [];
+          if (c) c.files.forEach(function (f) {
+            nodes.push(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
+            nodes.push(codeBlock(f.text));
+          });
+          else nodes.push(el("p", { cls: "ex-note", text: "No program excerpt included for this reconstructor." }));
+          codeSlot.replaceChildren.apply(codeSlot, nodes);
+          codeHead.textContent = "Program excerpt · by " + reps[k].by;
+        };
+        var codeHead = el("summary", { text: "Program excerpt" });
+        if (reps.length > 1) repSec.appendChild(switcher("Program by", reps.map(function (r) { return r.by; }), showRep, start));
+        else repSec.appendChild(el("p", { cls: "ex-by-one", text: "Program by " + reps[0].by }));
+        repSec.appendChild(repSlot);
+        card.appendChild(repSec);
+        showRep(start);
+        var codeWrap = el("details", { cls: "ex-code-wrap", open: true }, [codeHead, codeSlot]);
       } else {
-        rep.appendChild(el("p", { cls: "ex-note", text: "No replay render included in this export." }));
+        repSec.appendChild(el("p", { cls: "ex-note", text: "No replay render included in this export." }));
+        card.appendChild(repSec);
       }
-      card.appendChild(el("div", { cls: "ex-cols" }, [orig, rep]));
     }
 
     if (ex.episodes && ex.episodes.length) {
-      card.appendChild(el("div", { cls: "ex-episodes" }, [el("h4", { text: "Episode recordings (simulator cameras)" }), mediaGrid(ex.episodes)]));
+      var epSec = el("section", { cls: "ex-sec ex-episodes" }, [el("h4", { text: "Episode recordings (simulator cameras)" })]);
+      if (ex.episodes.length > 2) {
+        var epSlot = el("div");
+        var showEp = function (k) { pauseIn(epSlot); epSlot.replaceChildren(mediaGrid([ex.episodes[k]])); };
+        epSec.appendChild(switcher("Episode", ex.episodes.map(function (m) { return m.cap || "episode"; }), showEp, 0));
+        epSec.appendChild(epSlot);
+        showEp(0);
+      } else {
+        epSec.appendChild(mediaGrid(ex.episodes));
+      }
+      card.appendChild(epSec);
     }
 
     var hasGap = ex.answers.rows.some(function (r) { return r.cells.some(function (c) { return (c.ok === null || c.ok === undefined) && c.a !== "N/A"; }); });
     card.appendChild(el("div", { cls: "ex-answers" }, [el("h4", { text: "Answers" }), answersTable(ex.answers),
+      ex.answers_note ? el("p", { cls: "ex-note", text: ex.answers_note }) : null,
       hasGap ? el("p", { cls: "ex-note", text: "— : the per-item answer for this cell is not included in this export." }) : null]));
 
-    var files = (ex.code || []).filter(function (c) { return c.files && c.files.length; });
-    if (files.length) {
-      var box = el("div", { cls: "ex-code" });
-      files.forEach(function (c) {
-        if (files.length > 1 || !ex.solver) box.appendChild(el("h5", { text: "Program by " + c.by }));
-        c.files.forEach(function (f) {
-          box.appendChild(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
-          box.appendChild(codeBlock(f.text));
+    if (codeWrap) card.appendChild(codeWrap);
+    else {
+      var files = (ex.code || []).filter(function (c) { return c.files && c.files.length; });
+      if (files.length) {
+        var box = el("div", { cls: "ex-code" });
+        files.forEach(function (c) {
+          box.appendChild(el("h5", { text: "Program by " + c.by }));
+          c.files.forEach(function (f) {
+            box.appendChild(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
+            box.appendChild(codeBlock(f.text));
+          });
         });
-      });
-      card.appendChild(el("details", { cls: "ex-code-wrap", open: true }, [el("summary", { text: "Program excerpts" }), box]));
+        card.appendChild(el("details", { cls: "ex-code-wrap", open: true }, [el("summary", { text: "Program excerpts" }), box]));
+      }
     }
 
     var old = st.slot.firstChild;

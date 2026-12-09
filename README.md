@@ -51,9 +51,13 @@ fallbacks. Everything else is local.
 - Figures, animated-figure panels and example images open at full resolution in a zoom viewer
   (`assets/js/zoom.js`) on click or tap: "Zoom in" for a closer look, and Esc, the close button, a click on the
   backdrop or a downward swipe to close; keyboard focus stays in the viewer and returns to the image afterwards.
-  The links still lead to the image file without JavaScript or with a modified click. Large images also come as
-  a smaller variant (`-800w`, or `-1200w` for the static figures) listed in `srcset`, so phones and 1x screens
-  download the small file and only the viewer loads the full one.
+  The links still lead to the image file without JavaScript or with a modified click. Static figures and
+  animated-figure panels also come as a smaller variant (`-800w`, or `-1200w` for the static figures) listed in
+  `srcset`; example images are always the full-resolution file.
+- Examples: one viewer per task with ten items (`assets/examples/data/<comp>.js`). The items of the paper's
+  benchmark figures come first (converted from `assets/figs/figs.js`), then code-right / original-wrong items, a
+  mixed case and failures. Media are shown large, at most at their own size; a "Program by" switch picks the
+  reconstructor whose replay and program excerpt are shown, and robot items switch between episode recordings.
 - All motion is skipped when the reader's system asks for reduced motion: the hero then shows a complete static
   scene and nothing is hidden. The hero has a pause button, stops when scrolled out of view or when the tab is
   hidden, and example videos pause when they leave the viewport.
