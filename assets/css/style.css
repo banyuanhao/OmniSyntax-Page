@@ -237,8 +237,10 @@ button:disabled { cursor: not-allowed; }
 .work-intro { position: relative; padding: 88px 0 84px; border-bottom: 1px solid var(--rule); background: linear-gradient(115deg, #f1e9fc 0%, #f6f4f8 48%, #e9f1d8 100%); }
 .work-intro h2 { margin: 0; color: var(--violet-dark); font-size: clamp(26px, 3.7vw, 46px); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
 .intro-subtitle { margin: 14px 0 0; color: #3e334a; font: 500 clamp(17px, 1.75vw, 21px)/1.4 var(--display); letter-spacing: -.015em; }
-@media (min-width: 721px) { .work-intro h2 { white-space: nowrap; } }
-@media (min-width: 901px) { .intro-subtitle { white-space: nowrap; } }
+/* Overview title and subtitle stay on one line: Space Grotesk measures 17.2 em (title, 700, -.04em) and 35.5 em
+   (subtitle, 500, -.015em), so 5vw and 2.5vw always fit inside the shell; the desktop sizes above are kept. */
+.work-intro h2 { font-size: min(clamp(26px, 3.7vw, 46px), 5vw); white-space: nowrap; text-wrap: nowrap; }
+@media (min-width: 521px) { .intro-subtitle { font-size: min(clamp(17px, 1.75vw, 21px), 2.5vw); white-space: nowrap; } }
 .contributions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 48px; }
 .contribution { padding: 24px 24px 26px; border: 1px solid rgb(255 255 255 / .85); border-radius: var(--radius); background: rgb(255 255 255 / .66); box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .contribution:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
