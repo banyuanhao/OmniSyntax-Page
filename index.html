@@ -456,10 +456,10 @@
       </div>
       <div class="ablation" id="multiview">
         <h3>Multi-view integration</h3>
-        <p>For the 100 MMSI-Bench questions with the most views (4&ndash;10 photographs each, 628 in total), GPT-6-Astra writes one metric-scale Blender program per question, so an object seen in several views has a single 3D pose. Re-rendering the program back into 2D images costs 12.0 points.</p>
+        <p>For 100 MMSI-Bench questions (4&ndash;10 photographs each, 628 in total), GPT-6-Astra writes one Blender program per question, so an object seen in several views has a single 3D pose.</p>
         <div class="table-wrap" role="region" aria-labelledby="mv-cap" tabindex="0">
           <table>
-            <caption id="mv-cap"><b>One program for several views.</b> The 100 MMSI-Bench questions with the most views; GPT-6-Astra writes the scene program and answers with the official prompt and answer extraction.</caption>
+            <caption id="mv-cap"><b>One program for several views.</b> 100 MMSI-Bench questions; GPT-6-Astra writes the scene program and answers with the official prompt and answer extraction.</caption>
             <thead><tr><th class="left" scope="col">Input to GPT-6-Astra</th><th scope="col">Accuracy (%)</th></tr></thead>
             <tbody>
               <tr><th scope="row">Original photographs (4&ndash;10)</th><td>73.0</td></tr>
@@ -471,7 +471,7 @@
       </div>
       <div class="ablation">
         <h3>Robot perception</h3>
-        <p>The same GPT-6-Astra policy on the 24 IR tasks with camera images, encoded scene code, or simulator oracle scene code in the identical format. Oracle code recovers 5 of the 11 episodes that encoded code fails; precision insertion and ring unlocking rise from 2/4 to 4/4.</p>
+        <p>The same GPT-6-Astra policy on the 24 IR tasks with camera images, encoded scene code, or simulator oracle scene code in the identical format. Oracle code recovers 5 of the 11 episodes that encoded code fails.</p>
         <div class="table-wrap" role="region" aria-labelledby="robot-cap" tabindex="0">
           <table>
             <caption id="robot-cap"><b>Ground-truth code bounds perception on IR.</b> Successful episodes on the 24 tasks; same policy, 450-step limit, one episode per task.</caption>
