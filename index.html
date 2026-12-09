@@ -439,10 +439,10 @@
       </div>
       <div class="ablation">
         <h3>Reading code vs. watching its replay</h3>
-        <p>Reading the source beats viewing its source-free replay on every task with compact programs; 150&nbsp;s AVI scene builds occasionally exceed the solver's prompt-size limit. On IR the policy drops from 54.2% with scene code to 33.3% with renders of the same programs.</p>
+        <p>Reading the source code beats viewing its replay on four of the five tasks: 50.0 vs. 46.0 on AV, 76.0 vs. 75.0 on IT and 31.0 vs. 28.0 on I3D. The exception is AVI, where 150&nbsp;s scene builds occasionally exceed the solver's prompt-size limit. The gap is largest in closed-loop control: on IR the policy reaches 54.2% from scene code but only 33.3% from renders of the same programs, so explicit metric poses and geometry drive manipulation.</p>
         <div class="table-wrap" role="region" aria-labelledby="replay-cap" tabindex="0">
           <table>
-            <caption id="replay-cap"><b>Decoding symbolic code vs. watching its rendered replay.</b> GPT-6-Astra on original media, frozen source code, and source-free replays (audio withheld on AVI and AV to match modalities across columns).</caption>
+            <caption id="replay-cap"><b>Decoding symbolic code vs. watching its rendered replay.</b> GPT-6-Astra on original media, frozen source code, and source-free replays.</caption>
             <thead><tr><th class="left" scope="col">Component</th><th scope="col">Original</th><th scope="col">Code</th><th scope="col">Replay</th></tr></thead>
             <tbody>
               <tr><th scope="row">AVI (no audio)</th><td class="best">48.0</td><td>40.0</td><td class="best">48.0</td></tr>
