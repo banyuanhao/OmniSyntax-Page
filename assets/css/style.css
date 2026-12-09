@@ -269,7 +269,7 @@ h3.sub { margin: 64px 0 20px; font-size: var(--fs-xl); font-weight: 600; letter-
 .figure a { display: block; border-radius: var(--radius); }
 .figure img { width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-sm); transition: box-shadow .3s var(--ease); }
 .figure a:hover img { box-shadow: var(--shadow); }
-.figure figcaption { max-width: 900px; margin-top: 14px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.6; }
+.figure figcaption { margin-top: 14px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.6; text-wrap: pretty; overflow-wrap: break-word; }
 .figure figcaption b { color: var(--ink); font-weight: 600; }
 .figure-card { padding: 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-sm); }
 .figure-card img { border: 0; box-shadow: none; }
