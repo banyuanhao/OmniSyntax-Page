@@ -467,6 +467,78 @@
     return el("div", { cls: "table-wrap", role: "region", tabindex: "0", "aria-label": "Answers" }, [el("table", null, [el("thead", null, [head]), el("tbody", null, body)])]);
   }
 
+  /* ---------- I3D: interactive 3D views ---------- */
+  // Items with `scan3d` show the original scan (a random sample of its points) and each reconstructor's Blender
+  // replay (the GLB its replayed scene program exports) as draggable WebGL views with one shared camera
+  // (assets/js/scene3d.js, loaded on first use). The fixed projections they replace (media marked `v3d`) stay
+  // in the page and come back whenever WebGL, the script or a file is unavailable.
+  var webgl = null;
+  function hasWebGL() {
+    if (webgl === null) {
+      webgl = false;
+      try {
+        var c = document.createElement("canvas");
+        var g = c.getContext && (c.getContext("webgl") || c.getContext("experimental-webgl"));
+        if (g) {
+          webgl = true;
+          var x = g.getExtension("WEBGL_lose_context");
+          if (x) x.loseContext(); // the probe gives its context back at once
+        }
+      } catch (e) { webgl = false; }
+    }
+    return webgl && typeof window.fetch === "function";
+  }
+  var scene3dWaiting = null;
+  function withScene3d(cb) {
+    if (window.OmniScene3D) { cb(window.OmniScene3D); return; }
+    if (scene3dWaiting) { scene3dWaiting.push(cb); return; }
+    scene3dWaiting = [cb];
+    var s = document.createElement("script");
+    s.src = "assets/js/scene3d.js";
+    s.async = true;
+    var finish = function () {
+      var cbs = scene3dWaiting;
+      scene3dWaiting = null;
+      cbs.forEach(function (f) { f(window.OmniScene3D || null); });
+    };
+    s.onload = finish;
+    s.onerror = finish;
+    document.head.appendChild(s);
+  }
+  function isV3d(m) { return !!m.v3d; }
+  function notV3d(m) { return !m.v3d; }
+
+  // One interactive view and, hidden behind it, the fixed images it stands for.
+  function slot3d(label, caption) {
+    var host = el("div", { cls: "v3d-stage" });
+    var fig = el("figure", { cls: "v3d" }, [host, el("figcaption", { text: caption })]);
+    var still = el("div", { cls: "v3d-still", hidden: true });
+    return {
+      node: el("div", { cls: "v3d-slot" }, [fig, still]), host: host, label: label, view: null, src: null,
+      setStill: function (list) { still.replaceChildren(mediaGrid(list)); },
+      live: function (on) { fig.hidden = !on; still.hidden = on; }
+    };
+  }
+
+  // The 3D views of one example card: they share a camera, which is kept when the reconstructor changes.
+  function scene3dCard(scan) {
+    var c = { group: null, dead: false };
+    c.show = function (slot, src) {
+      slot.src = src;
+      if (!src) { slot.live(false); return; }
+      slot.live(true);
+      withScene3d(function (lib) {
+        if (c.dead || slot.src !== src) return;
+        if (!lib) { slot.live(false); return; }
+        if (!c.group) c.group = lib.group(scan);
+        if (!slot.view) slot.view = c.group.view(slot.host, slot.label);
+        slot.view.show(src, function () { if (slot.src === src) slot.live(false); });
+      });
+    };
+    c.dispose = function () { c.dead = true; if (c.group) c.group.dispose(); };
+    return c;
+  }
+
   function renderExample(panel, comp, i, dir) {
     var items = window.OMNI_EXAMPLES[comp];
     var ex = items[i];
@@ -498,18 +570,40 @@
     var start = 0;
     reps.forEach(function (r, k) { if (r.by === ex.recon) start = k; });
 
+    var s3 = ex.scan3d && hasWebGL() ? scene3dCard(ex.scan3d) : null;
     if ((ex.orig && ex.orig.length) || reps.length) {
+      var origNode = ex.orig.length ? mediaGrid(ex.orig) : el("p", { cls: "ex-note", text: "Not included in this export." });
+      if (s3 && ex.orig.some(isV3d)) {
+        var sc = ex.scan3d;
+        var scanSlot = slot3d("Interactive original 3D scan",
+          "Original scan, interactive: a random " + Math.round(sc.fraction * 100) + "% of its points (" +
+          sc.n.toLocaleString("en-US") + " of " + sc.total.toLocaleString("en-US") + "). The camera is shared with the replay view.");
+        scanSlot.setStill(ex.orig.filter(isV3d));
+        var crops = ex.orig.filter(notV3d);
+        origNode = el("div", null, [crops.length ? mediaGrid(crops) : null, scanSlot.node]);
+        s3.show(scanSlot, { kind: "points", points: sc.points, colors: sc.colors, n: sc.n, bounds: sc.bounds });
+      }
       card.appendChild(el("section", { cls: "ex-sec" }, [
-        el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })]),
-        ex.orig.length ? mediaGrid(ex.orig) : el("p", { cls: "ex-note", text: "Not included in this export." })]));
+        el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })]), origNode]));
       var repSec = el("section", { cls: "ex-sec rep" }, [el("h4", null, ["Program replay", el("span", { cls: "in", text: "rendered from code" })]),
         el("p", { cls: "ex-note", text: "Rendered from the program without the source. Solvers read the code, not this render." })]);
       var repSlot = el("div", { cls: "ex-slot-rep" });
+      var repFlat = el("div");
+      var meshSlot = s3 && reps.some(function (r) { return r.glb; }) ? slot3d("Interactive Blender replay",
+        "Blender replay, interactive: the mesh the replayed scene program builds, in its material colors with simple " +
+        "shading. The camera is shared with the scan view.") : null;
+      repSlot.appendChild(repFlat);
+      if (meshSlot) repSlot.appendChild(meshSlot.node);
       if (reps.length) {
         var codeSlot = el("div", { cls: "ex-code" });
         var showRep = function (k) {
           pauseIn(repSlot);
-          repSlot.replaceChildren(mediaGrid(reps[k].media));
+          if (meshSlot) {
+            var flat = reps[k].media.filter(notV3d);
+            repFlat.replaceChildren.apply(repFlat, flat.length ? [mediaGrid(flat)] : []);
+            meshSlot.setStill(reps[k].media.filter(isV3d));
+            s3.show(meshSlot, reps[k].glb ? { kind: "mesh", url: reps[k].glb } : null);
+          } else repFlat.replaceChildren(mediaGrid(reps[k].media));
           var c = codeBy[reps[k].by];
           var nodes = [];
           if (c) c.files.forEach(function (f) {
@@ -572,7 +666,9 @@
     if (old) {
       $$("video, audio", old).forEach(function (m) { m.pause(); if (mediaIO && isVideo(m)) mediaIO.unobserve(m); });
       if (codeIO) $$("pre", old).forEach(function (p) { codeIO.unobserve(p); });
+      if (old.scene3d) old.scene3d.dispose(); // releases the WebGL contexts of the previous example
     }
+    card.scene3d = s3;
     st.slot.replaceChildren(card);
   }
 
