@@ -288,32 +288,6 @@
       <figcaption><b>Overview of OmniSyntax.</b><br><b>(a&ndash;c) Encoder:</b> Reconstructor <i>E<sub>m</sub></i> observes source <i>x</i> and iteratively writes, renders (via executor <i>R<sub>m</sub></i>), and revises a program with toolbox <i>T<sub>m</sub></i>.<br><b>(d&ndash;f) Representation &amp; verification:</b> Frozen program <i>p</i><sup>*</sup> is replayed via <i>x&#770;</i> = <i>R<sub>m</sub></i>(<i>p</i><sup>*</sup>) in a fresh sandbox without <i>x</i> to verify contract compliance; a failed replay counts as missing.<br><b>(g) Decoder:</b> Programs from different modalities are concatenated as text tokens and decoded by a solver <i>D</i> that never sees the raw media or renders.</figcaption>
     </figure>
 
-    <p class="equation" aria-label="p star sub m equals E sub m of x sub m given R sub m; y equals D of the set of p star sub m and q">
-      <i>p</i><sub><i>m</i></sub><sup>*</sup> = <i>E</i><sub><i>m</i></sub>(<i>x</i><sub><i>m</i></sub>; <i>R</i><sub><i>m</i></sub>),&emsp;&emsp;<i>y</i> = <i>D</i>({<i>p</i><sub><i>m</i></sub><sup>*</sup>}<sub><i>m</i>&isin;&#8499;</sub>, <i>q</i>)
-      <span class="where"><i>x<sub>m</sub></i>: observation of modality <i>m</i>; <i>p<sub>m</sub></i><sup>*</sup>: frozen program; <i>R<sub>m</sub></i>: deterministic renderer; <i>q</i>: task prompt; <i>y</i>: answer or robot action.</span>
-    </p>
-
-    <div class="cards">
-      <article class="card">
-        <span class="tag">E<sub>m</sub> &middot; encoder</span>
-        <h3>Reconstructor</h3>
-        <p>A coding agent with a modality toolbox and a fixed, deterministic renderer. It inspects the observation, executes candidate programs to obtain previews, compares them against the source, and revises the code until it accepts the reconstruction or exhausts its budget.</p>
-        <p>It is task-blind: it sees only the observation and a fixed prompt, never the downstream task.</p>
-      </article>
-      <article class="card">
-        <span class="tag">R<sub>m</sub>(p*) &middot; verification</span>
-        <h3>Source-free replay</h3>
-        <p>The program may not copy the observation. The final program is replayed in a fresh sandbox without the source; a program that fails replay counts as missing.</p>
-        <p>The renderer only serves the encoding loop and this check. It is not the downstream decoder.</p>
-      </article>
-      <article class="card">
-        <span class="tag">D &middot; decoder</span>
-        <h3>Solver</h3>
-        <p>A reasoning agent reads the concatenated programs and the task prompt as plain text tokens and outputs an answer or a robot action. It never sees the raw media or the rendered replay.</p>
-        <p>Any model that can read code can decode modalities it has no native encoder for.</p>
-      </article>
-    </div>
-
     <h3 class="sub" id="instantiations">Modality instantiations</h3>
     <div class="table-wrap" role="region" aria-labelledby="codecs-cap" tabindex="0">
       <table>
