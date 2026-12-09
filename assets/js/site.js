@@ -4,6 +4,7 @@
   "use strict";
   var root = document.documentElement;
   var state = {}; // example viewer state per component, used by the tab code below
+  var loading = {}; // example data files being loaded, per component
   root.classList.remove("no-js");
   root.classList.add("js");
 
@@ -563,9 +564,32 @@
     st.slot.replaceChildren(card);
   }
 
+  // Each component's examples live in assets/examples/data/<comp>.js and load when its tab first opens
+  // (a plain script tag, so the page also works when opened from disk).
+  function loadExamples(comp, done) {
+    if (window.OMNI_EXAMPLES && window.OMNI_EXAMPLES[comp]) { done(true); return; }
+    if (loading[comp]) { loading[comp].push(done); return; }
+    loading[comp] = [done];
+    var s = document.createElement("script");
+    s.src = "assets/examples/data/" + comp + ".js";
+    s.async = true;
+    var finish = function (ok) { var cbs = loading[comp]; loading[comp] = null; cbs.forEach(function (cb) { cb(ok); }); };
+    s.onload = function () { finish(!!(window.OMNI_EXAMPLES && window.OMNI_EXAMPLES[comp])); };
+    s.onerror = function () { finish(false); };
+    document.head.appendChild(s);
+  }
+
   function renderPanel(panel) {
     var comp = panel.dataset.comp;
-    if (state[comp] || !window.OMNI_EXAMPLES || !window.OMNI_EXAMPLES[comp]) return;
+    if (state[comp]) return;
+    if (!window.OMNI_EXAMPLES || !window.OMNI_EXAMPLES[comp]) {
+      if (!panel.firstChild) panel.appendChild(el("p", { cls: "ex-loading", text: "Loading examples\u2026" }));
+      loadExamples(comp, function (ok) {
+        if (ok) { if (!state[comp]) { panel.replaceChildren(); renderPanel(panel); } }
+        else if (!state[comp]) panel.replaceChildren(el("p", { cls: "ex-loading", text: "The examples could not be loaded." }));
+      });
+      return;
+    }
     var items = window.OMNI_EXAMPLES[comp];
     var st = state[comp] = { i: 0 };
     var go = function (k, dir) { if (k !== st.i) renderExample(panel, comp, k, dir); };
@@ -586,7 +610,6 @@
     renderExample(panel, comp, 0, 0);
   }
 
-  // examples.js loads before this script (both deferred), but render again in case of late data.
   $$(".ex-panel:not([hidden])").forEach(renderPanel);
 
   /* ---------- copy BibTeX ---------- */

@@ -18,10 +18,15 @@ Opening `index.html` directly from disk also works.
 index.html                 the page
 assets/css/style.css       styles
 assets/js/site.js          hero showcase, scroll reveal, count-up, compare sliders, tabs, example viewer, BibTeX copy
+assets/js/figures.js       animated versions of the paper's figures
 assets/favicon.svg         icon
-assets/img/*.webp          figures rendered from the paper PDFs
-assets/examples/           qualitative examples: examples.js (data) and per-task media (webp, mp4, m4a)
+assets/img/*.webp          figures rendered from the paper PDFs (static fallbacks)
+assets/figs/               data and images for the animated figures (generated, see below)
+assets/figclips/           playable clips of the same items as the benchmark figures
+assets/examples/data/      qualitative examples, one data file per task, loaded when its tab first opens
+assets/examples/<task>/    example media (webp, mp4, m4a)
 scripts/render_figures.py  re-renders assets/img from the paper's figure PDFs
+scripts/extract_figures.py extracts the animated figures' data from the same PDFs
 ```
 
 Fonts come from Google Fonts (Space Grotesk for headings, Inter for text, JetBrains Mono for code) with system
@@ -32,7 +37,17 @@ fallbacks. Everything else is local.
 - The hero cycles through five real examples: the original input, its program typed out line by line, and the
   source-free replay. Data for the scenes is the JSON block at the end of `index.html` (`#showcase-data`).
 - The "Original vs. replay" sliders sweep once when they scroll into view, then follow the pointer or arrow keys.
-- The method pipeline is CSS-only; the four findings count up; sections fade in as they enter the viewport.
+- The paper's large figures are rebuilt as animated components (`assets/js/figures.js`):
+  - the method overview, panels (a) to (g) in HTML, stepped through in order with a running caption;
+  - the modality figure, row by row: source, program typed out, then the replay;
+  - the score heatmap, whose numbers count up and whose cells read out their value on hover, focus or tap;
+  - the AVI, AV, IT, I3D, IR and MMSI-Bench example figures, each stepping through question, original input,
+    program, replay and answers, one example after another, with chips to jump to any step or example.
+
+  Each keeps its static image: shown without JavaScript, by default under reduced motion, and behind the
+  "Static figure" button. The animations run only while on screen and pause on request; manual navigation
+  pauses them.
+- The four findings count up; sections fade in as they enter the viewport.
 - All motion is skipped when the reader's system asks for reduced motion: the hero then shows a complete static
   scene and nothing is hidden. The hero has a pause button, stops when scrolled out of view or when the tab is
   hidden, and example videos pause when they leave the viewport.
@@ -46,9 +61,13 @@ fallbacks. Everything else is local.
 
 - Text, numbers, tables and figures come from the main paper. The pairwise results table was copied cell by
   cell from the paper's LaTeX table.
-- The qualitative examples (`assets/examples/`) were exported from the paper's supplementary example pages.
-  Media files are the supplementary web encodings with container metadata stripped; video posters are frames
-  taken from each clip.
+- The qualitative examples (`assets/examples/`) were exported from the paper's supplementary example pages and
+  from the benchmark results behind them: items where code is right and the original is wrong come first, then
+  other cases, then failures. Only the paper's three models appear. Media files are web encodings with
+  container metadata stripped; video posters are frames taken from each clip.
+- The animated figures show the same items, text, numbers and images as the paper's figures: everything in
+  `assets/figs/` is read from the figure PDFs by `scripts/extract_figures.py`. The clips in `assets/figclips/`
+  are web encodings of the same items.
 
 ## Re-rendering the figures
 
@@ -67,3 +86,13 @@ python3 scripts/render_figures.py --stage encode                                
 ```
 
 Intermediate PNGs go to `.cache/figures/`, which is git-ignored.
+
+The animated figures' data is extracted from the same PDFs: text spans with their positions and the embedded
+images, parsed by one small layout parser per figure. Again two stages:
+
+```bash
+python3 scripts/extract_figures.py --paper PATH/TO/PAPER_SOURCE --stage extract   # needs PyMuPDF
+python3 scripts/extract_figures.py --stage build                                  # needs Pillow
+```
+
+The build replaces `assets/figs/` (WebP images and `figs.js`); the dumps go to `.cache/figdata/`.

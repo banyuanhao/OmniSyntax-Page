@@ -16,8 +16,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp">
-<script defer src="assets/examples/examples.js"></script>
 <script defer src="assets/js/site.js"></script>
+<script defer src="assets/figs/figs.js"></script>
+<script defer src="assets/js/figures.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#overview">Skip to content</a>
@@ -220,56 +221,92 @@
       <p>OmniSyntax keeps the encoder&ndash;decoder division of multimodal models but replaces learned encoders and continuous latents with a coding agent and executable source code. Nothing is trained: there is no learned codebook, cross-modal projector, or joint alignment stage.</p>
     </div>
 
-    <div class="pipeline" role="img" aria-label="Animated pipeline. An observation of any modality goes to the reconstructor, which writes code. The program is replayed without the source to verify it. The solver reads programs from several modalities as text and outputs an answer or a robot action.">
-      <ol class="pl-steps" aria-hidden="true">
-        <li class="pl-step" style="--i:0">
-          <div class="pl-vis pl-mod">
-            <span class="pl-icon" style="--k:0"><svg viewBox="0 0 48 48"><path d="M6 24h5l3-9 5 20 5-26 5 22 4-12 3 5h6"/></svg><em>audio</em></span>
-            <span class="pl-icon" style="--k:1"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="28" height="24" rx="3"/><path d="M34 20l9-5v18l-9-5z"/></svg><em>video</em></span>
-            <span class="pl-icon" style="--k:2"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="3"/><path d="M6 33l11-11 8 8 6-6 11 11"/><circle cx="31" cy="18" r="3"/></svg><em>image</em></span>
-            <span class="pl-icon" style="--k:3"><svg viewBox="0 0 48 48"><path d="M24 6l16 9v18l-16 9-16-9V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg><em>3D scan</em></span>
-            <span class="pl-icon" style="--k:4"><svg viewBox="0 0 48 48"><path d="M10 40h18M19 40V28l8-10 9 4"/><circle cx="19" cy="28" r="3"/><circle cx="27" cy="18" r="3"/><path d="M36 22l4 6M36 22l6 1"/></svg><em>robot</em></span>
-          </div>
-          <h3>Observation</h3>
-          <p>audio, video, image, table, 3D scan or robot scene</p>
-        </li>
-        <li class="pl-step" style="--i:1">
-          <div class="pl-vis pl-write">
-            <span class="bar" style="--w:72%;--k:0"></span><span class="bar in" style="--w:54%;--k:1"></span><span class="bar in" style="--w:80%;--k:2"></span><span class="bar" style="--w:46%;--k:3"></span><span class="bar in" style="--w:64%;--k:4"></span>
-          </div>
-          <h3>Reconstructor writes code</h3>
-          <p>renders, compares with the source, revises</p>
-        </li>
-        <li class="pl-step" style="--i:2">
-          <div class="pl-vis pl-replay">
-            <span class="pl-src">source &times;</span>
-            <img src="assets/examples/avi/avi-003.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
-            <span class="pl-ok">&check; replay</span>
-          </div>
-          <h3>Replay without the source</h3>
-          <p>fresh sandbox; a failed replay counts as missing</p>
-        </li>
-        <li class="pl-step" style="--i:3">
-          <div class="pl-vis pl-read">
-            <span class="chip-c" style="--k:0">video p*</span><span class="chip-c" style="--k:1">audio p*</span><span class="chip-c" style="--k:2">prompt q</span>
-          </div>
-          <h3>Solver reads programs</h3>
-          <p>text tokens only, never the media</p>
-        </li>
-        <li class="pl-step" style="--i:4">
-          <div class="pl-vis pl-out">
-            <span class="out" style="--k:0">B. The chair &check;</span>
-            <span class="out" style="--k:1">move_by(dx=0.06, dy=0.06)</span>
-          </div>
-          <h3>Answer or action</h3>
-          <p>multiple-choice answer, interval, or motion command</p>
-        </li>
-      </ol>
-    </div>
-
-    <figure class="figure">
+    <figure class="figure ov-figure" data-anim="overview">
+      <template class="af-tpl">
+        <div class="ov">
+          <section class="ov-p ov-a" data-from="0" data-s="0">
+            <h4>(a) Observation</h4>
+            <p class="ov-sub"><i>x</i>, read-only</p>
+            <ul class="ov-mods">
+              <li style="--k:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l2-6 3 12 3-14 3 12 2-6 2 2h4"/></svg>Audio</li>
+              <li style="--k:1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Video</li>
+              <li style="--k:2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 17l6-6 4 4 3-3 7 7"/></svg>Image, table</li>
+              <li style="--k:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D scan</li>
+              <li style="--k:4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="12" height="11" rx="1.5"/><path d="M8 9V4h14v11h-8"/></svg>Multi-view</li>
+              <li style="--k:5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h10M10 22v-7l5-6 5 3"/><circle cx="10" cy="15" r="1.6"/><circle cx="15" cy="9" r="1.6"/></svg>Robot scene</li>
+            </ul>
+            <p class="ov-foot">+ fixed prompt, task-blind</p>
+          </section>
+          <section class="ov-p ov-b" data-from="1" data-s="1">
+            <div class="ov-bhead">
+              <h4>(b) Reconstructor <i>E<sub>m</sub></i> (encoder)</h4>
+              <p class="ov-sub">toolbox <i>T<sub>m</sub></i> in a sandbox</p>
+            </div>
+            <ul class="ov-tools">
+              <li data-s="1 2 6">shell</li>
+              <li data-s="1 4 8">image viewer</li>
+              <li data-s="1 3 7">executor <i>R<sub>m</sub></i></li>
+              <li data-s="1 4 8">comparison</li>
+            </ul>
+            <h4 class="ov-c" data-from="2">(c) Revision loop</h4>
+            <div class="ov-loop" data-from="2">
+              <div class="ov-n ov-write" data-s="2 6">write program<span class="ov-arr ov-arr-a" data-s="2"></span><span class="ov-l ov-l1" data-s="3 7"></span></div>
+              <div class="ov-n ov-render" data-s="3 7">render with <i>R<sub>m</sub></i><span class="ov-l ov-l2" data-s="4 8"></span></div>
+              <span class="ov-revise" data-s="5">revise</span>
+              <div class="ov-n ov-compare" data-s="4 8">compare with <i>x</i><span class="ov-l ov-l3" data-s="5"></span><span class="ov-arr ov-arr-c" data-s="9"></span></div>
+            </div>
+            <p class="ov-stop" data-s="9">stop: accept or budget</p>
+          </section>
+          <section class="ov-p ov-e" data-from="10" data-s="10">
+            <h4>(e) Replay</h4>
+            <p class="ov-sub">fresh sandbox</p>
+            <div class="ov-removed">source <i>x</i> removed</div>
+            <p class="ov-eq"><i>x&#770;</i> = <i>R<sub>m</sub></i>(<i>p</i><sup>*</sup>)</p>
+            <span class="ov-arr ov-arr-e" data-s="11"></span>
+          </section>
+          <section class="ov-p ov-f" data-from="11" data-s="11">
+            <h4>(f) Reconstruction check</h4>
+            <div class="ov-vs">
+              <span class="ov-x"><i>x</i><img src="assets/figs/modalities/image-orig-0.webp" width="583" height="328" alt="" loading="lazy" decoding="async"></span>
+              <span class="ov-vsl">vs.</span>
+              <span class="ov-x ov-xh"><img src="assets/figs/modalities/image-rep-0.webp" width="583" height="328" alt="" loading="lazy" decoding="async"><i>x&#770;</i></span>
+            </div>
+            <p class="ov-contract">contract: size, frames, duration</p>
+            <p class="ov-sub ov-miss">replay fails: scored as missing</p>
+          </section>
+          <section class="ov-p ov-d" data-from="9" data-s="9">
+            <h4>(d) Frozen program <i>p</i><sup>*</sup></h4>
+            <div class="ov-code" aria-hidden="true">
+              <span style="--k:0"><b class="c0" style="--w:52%"></b></span>
+              <span style="--k:1"><b class="c1" style="--w:10%"></b><b class="c0" style="--w:28%"></b><b class="c2" style="--w:18%"></b></span>
+              <span style="--k:2"><b class="c0" style="--w:17%"></b><b class="c3" style="--w:34%"></b></span>
+              <span style="--k:3"><b class="c1" style="--w:10%"></b><b class="c0" style="--w:18%"></b><b class="c1" style="--w:9%"></b><b class="c0" style="--w:24%"></b></span>
+              <span style="--k:4"><b class="c0" style="--w:23%"></b><b class="c2" style="--w:15%"></b><b class="c2" style="--w:16%"></b></span>
+              <span style="--k:5"><b class="c4" style="--w:40%"></b></span>
+              <span style="--k:6"><b class="c0" style="--w:30%"></b><b class="c3" style="--w:24%"></b></span>
+            </div>
+            <p class="ov-sub">source code only</p>
+            <span class="ov-arr ov-arr-up" data-s="10"></span>
+            <span class="ov-arr ov-arr-g" data-s="12"></span>
+          </section>
+          <section class="ov-p ov-g" data-from="12" data-s="12">
+            <h4>(g) Solver <i>D</i> (decoder)</h4>
+            <p class="ov-mtag">reads <i>p</i><sup>*</sup> from (d)</p>
+            <div class="ov-solve">
+              <ul class="ov-chips">
+                <li style="--k:0">video <i>p</i><sup>*</sup></li>
+                <li style="--k:1">audio <i>p</i><sup>*</sup></li>
+                <li style="--k:2">prompt <i>q</i></li>
+              </ul>
+              <span class="ov-z"><i>z</i></span>
+              <div class="ov-solver"><b>Solver <i>D</i></b><span class="ov-y">output <i>y</i></span></div>
+            </div>
+            <p class="ov-sub">no media input</p>
+          </section>
+        </div>
+      </template>
       <a href="assets/img/overview.webp"><img src="assets/img/overview.webp" width="2000" height="712" loading="lazy" decoding="async" alt="Pipeline diagram. (a) An observation of any modality: audio, video, image or table, 3D scan, multi-view, or robot scene. (b, c) The reconstructor, with a toolbox of shell, image viewer, executor and comparison tools, writes a program, renders it, compares the render with the source and revises. (d) The frozen program. (e) Replay in a fresh sandbox with the source removed. (f) Reconstruction check of the replay against the source. (g) The solver reads the video and audio programs plus the prompt and outputs the answer, with no media input."></a>
-      <figcaption><b>Overview of OmniSyntax.</b> (a&ndash;c) Encoder: the reconstructor observes the source and iteratively writes, renders, and revises a program with its toolbox. (d&ndash;f) Representation and verification: the frozen program is replayed in a fresh sandbox without the source; a failed replay counts as missing. (g) Decoder: programs from different modalities are concatenated as text tokens and decoded by a solver that never sees the raw media or renders.</figcaption>
+      <figcaption><b>Overview of OmniSyntax.</b> <b>(a&ndash;c) Encoder:</b> Reconstructor <i>E<sub>m</sub></i> observes source <i>x</i> and iteratively writes, renders (via executor <i>R<sub>m</sub></i>), and revises a program with toolbox <i>T<sub>m</sub></i>. <b>(d&ndash;f) Representation &amp; verification:</b> Frozen program <i>p</i><sup>*</sup> is replayed via <i>x&#770;</i> = <i>R<sub>m</sub></i>(<i>p</i><sup>*</sup>) in a fresh sandbox without <i>x</i> to verify contract compliance; a failed replay counts as missing. <b>(g) Decoder:</b> Programs from different modalities are concatenated as text tokens and decoded by a solver <i>D</i> that never sees the raw media or renders.</figcaption>
     </figure>
 
     <p class="equation" aria-label="p star sub m equals E sub m of x sub m given R sub m; y equals D of the set of p star sub m and q">
@@ -385,7 +422,7 @@
       <p>OmniRead tests two properties of the code representation: whether task-blind programs preserve what a task needs to match or surpass raw media, and whether they transfer across solvers, including solvers without native modality encoders. It combines five existing benchmarks, each with at least two modalities.</p>
     </div>
 
-    <figure class="figure">
+    <figure class="figure" data-anim="modalities">
       <a href="assets/img/modalities.webp"><img src="assets/img/modalities.webp" width="2000" height="2605" loading="lazy" decoding="async" alt="Six rows, one per modality (audio, video, image, 3D scan, multi-view, robot). Each row shows the original observation on the left, an excerpt of the program written by the reconstructor in the middle, and the replay rendered from that program without the source on the right."></a>
       <figcaption><b>OmniSyntax encodes every modality as a program.</b> From left to right: the original observation, an excerpt of the final program, and the replay obtained by executing the program. Audio is shown as log-mel spectrograms on shared axes and video as frames at the same timestamps in three shots; 3D, multi-view and robot replays are rendered from the source cameras.</figcaption>
     </figure>
@@ -439,31 +476,32 @@
       <button type="button" role="tab" id="pt-ir" aria-controls="pp-ir">IR</button>
     </div>
     <div class="tabpanel" role="tabpanel" id="pp-avi" aria-labelledby="pt-avi" tabindex="0">
-      <figure class="figure">
+      <figure class="figure" data-anim="bench:avi">
         <a href="assets/img/bench_icq.webp"><img src="assets/img/bench_icq.webp" width="2000" height="2572" loading="lazy" decoding="async" alt="Three ICQ-Highlight items. For each, a row of original frames with the query image and a row of replay frames rendered from the programs, the task text, a program excerpt, and bars comparing the moments predicted from original media, code and replay with the gold moment."></a>
         <figcaption><b>AVI examples.</b> Green outlines mark frames inside the gold moment. GPT-6-Astra is both the reconstructor and the solver.</figcaption>
       </figure>
     </div>
     <div class="tabpanel" role="tabpanel" id="pp-av" aria-labelledby="pt-av" tabindex="0">
-      <figure class="figure">
+      <figure class="figure" data-anim="bench:av">
         <a href="assets/img/bench_av50.webp"><img src="assets/img/bench_av50.webp" width="2000" height="1313" loading="lazy" decoding="async" alt="JointAVBench items: four frames and the audio spectrogram of each clip for the original and the replay, with the multiple-choice question, program excerpts and the answers under each setting."></a>
         <figcaption><b>AV examples.</b> Each block shows four frames and the audio spectrogram of the clip. Claude Opus 5.5 serves as the reconstructor and GPT-6-Astra serves as the solver.</figcaption>
       </figure>
     </div>
     <div class="tabpanel" role="tabpanel" id="pp-it" aria-labelledby="pt-it" tabindex="0">
-      <figure class="figure">
-        <a href="assets/img/bench_mmqa.webp"><img src="assets/img/bench_mmqa.webp" width="2000" height="1850" loading="lazy" decoding="async" alt="MultiModalQA items: candidate images and their Canvas replays, the table and its replay, the question, program excerpts and the answers under each setting."></a>
+      <figure class="figure" data-anim="bench:it">
+        <a href="assets/img/bench_mmqa.webp"><img src="assets/img/bench_mmqa.webp" width="2000" height="1850" loading="lazy" decoding="async" alt="First MultiModalQA item: seven candidate images and their Canvas replays, the table and its replay, the text passages, the question, program excerpts and the answers under each setting."></a>
+        <a href="assets/img/bench_mmqa_2.webp"><img src="assets/img/bench_mmqa_2.webp" width="2000" height="2609" loading="lazy" decoding="async" alt="Second MultiModalQA item: fifteen candidate images and their Canvas replays, the table and its replay, the text passages, the question, program excerpts and the answers under each setting."></a>
         <figcaption><b>IT examples.</b> Each candidate image, including distractors, and the table are encoded as programs; the text passages are given verbatim.</figcaption>
       </figure>
     </div>
     <div class="tabpanel" role="tabpanel" id="pp-i3d" aria-labelledby="pt-i3d" tabindex="0">
-      <figure class="figure">
+      <figure class="figure" data-anim="bench:i3d">
         <a href="assets/img/bench_msqa.webp"><img src="assets/img/bench_msqa.webp" width="2000" height="1838" loading="lazy" decoding="async" alt="MSQA items: four point-cloud projections of a scanned room and a referenced object crop, above Blender replays of the scene program from the same cameras and the Canvas replay of the crop, with the situated question and answers."></a>
         <figcaption><b>I3D examples.</b> For each item, the four fixed point-cloud projections of the scan and the referenced crop (Original) above the source-free replays of the scene program from the same cameras and of the crop program (Replay).</figcaption>
       </figure>
     </div>
     <div class="tabpanel" role="tabpanel" id="pp-ir" aria-labelledby="pt-ir" tabindex="0">
-      <figure class="figure">
+      <figure class="figure" data-anim="bench:ir">
         <a href="assets/img/bench_ditto.webp"><img src="assets/img/bench_ditto.webp" width="2000" height="2111" loading="lazy" decoding="async" alt="Two Ditto-Bench episodes. For each start, camera frames at policy decisions above the replay renders of the scene program read at each decision, the instruction and robot state, a scene-code excerpt, and the outcome under camera images, encoded scene code and ground-truth scene code."></a>
         <figcaption><b>IR examples.</b> For each start, the top rows show camera frames of the encoded-code episode at policy decisions (Original) and the source-free render of the scene program read at each decision (Replay).</figcaption>
       </figure>
@@ -481,9 +519,9 @@
       <p>Three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, each serve as reconstructor and as solver, at medium reasoning effort. Each task-blind observation is encoded once into a frozen program; the solver receives the benchmark's official prompt with a one-line preface stating that the inputs are source programs.</p>
     </div>
     <div class="results-top">
-      <figure class="figure figure-card">
+      <figure class="figure figure-card" data-anim="scores">
         <a href="assets/img/scores.webp"><img src="assets/img/scores.webp" width="1100" height="575" loading="lazy" decoding="async" alt="Heatmap of the OmniRead score S. Rows are solvers (Opus, Astra, Argon); columns are reconstructors (Opus, Astra, Argon) and the original media. Opus solver: 45.3, 50.8, 37.8, N/A. Astra solver: 46.9, 52.6, 40.3, N/A. Argon solver: 47.1, 50.9, 39.0, and 50.2 on original media."></a>
-        <figcaption><b>OmniRead score <i>S</i></b>, higher is better. Rows: solver; columns: reconstructor. Orig.: the same solver on the original media. N/A: the solver cannot take the audio as input. Bold: best reconstructor per row.</figcaption>
+        <figcaption><b>OmniRead score <i>S</i></b>, higher is better. Rows: solver that executes the tasks; columns: reconstructor that encodes the inputs. Orig.: the same solver on the original media. N/A: the solver cannot take the audio as input. Bold: best reconstructor per row.</figcaption>
       </figure>
       <ul class="findings">
         <li class="finding">
@@ -604,7 +642,7 @@
         </div>
       </div>
     </div>
-    <figure class="figure mmsi-figure">
+    <figure class="figure mmsi-figure" data-anim="bench:mmsi">
       <a href="assets/img/bench_mmsi.webp"><img src="assets/img/bench_mmsi.webp" width="2000" height="2392" loading="lazy" decoding="async" alt="Three MMSI-Bench questions. For each, the original photographs in a row above renders of the single scene program from the matching cameras, with the question, a program excerpt and the answers from photographs, program and replay."></a>
       <figcaption><b>Multi-view analysis: MMSI-Bench examples.</b> For each question, all photographs (Original) are shown above the source-free renders of the single scene program from the matching cameras (Replay).</figcaption>
     </figure>
@@ -618,7 +656,7 @@
         <p class="eyebrow">Qualitative</p>
         <h2 id="examples-title">Examples</h2>
       </div>
-      <p>Browse every exported benchmark item: the original input, the replay rendered from each program without the source, program excerpts, and the answers of each solver next to the gold answer. Solvers read the program text only; replays are shown for inspection. Failure cases are included.</p>
+      <p>Browse 112 benchmark items: the original input, the replay rendered from each program without the source, program excerpts, and the answers of each solver next to the gold answer. Solvers read the program text only; replays are shown for inspection. Items where code is right and the original is wrong come first, followed by other cases and by failures, where the original is right and code is wrong.</p>
     </div>
     <div class="tablist tablist-lg" role="tablist" aria-label="Example components" id="ex-tabs">
       <button type="button" role="tab" id="et-avi" aria-controls="ep-avi" data-comp="avi">AVI <small>audio + video + image</small></button>

@@ -31,6 +31,7 @@ FIGURES = {
     "bench_icq": 2000,
     "bench_av50": 2000,
     "bench_mmqa": 2000,
+    "bench_mmqa_2": 2000,
     "bench_msqa": 2000,
     "bench_ditto": 2000,
     "bench_mmsi": 2000,
