@@ -241,13 +241,16 @@ button:disabled { cursor: not-allowed; }
    (subtitle, 500, -.015em), so 5vw and 2.5vw always fit inside the shell; the desktop sizes above are kept. */
 .work-intro h2 { font-size: min(clamp(26px, 3.7vw, 46px), 5vw); white-space: nowrap; text-wrap: nowrap; }
 @media (min-width: 521px) { .intro-subtitle { font-size: min(clamp(17px, 1.75vw, 21px), 2.5vw); white-space: nowrap; } }
-.contributions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 48px; }
-.contribution { padding: 24px 24px 26px; border: 1px solid rgb(255 255 255 / .85); border-radius: var(--radius); background: rgb(255 255 255 / .66); box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-.contribution:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.contrib-n { display: inline-block; margin-bottom: 14px; color: var(--violet); font: 600 12px/1 var(--mono); letter-spacing: .08em; }
+/* Two contributions, stacked full-width rows. Each sentence measures ~56 em in Space Grotesk, so it stays on one line from
+   960 px up at min(18.5px, 1.42vw) and wraps normally below. */
+.contributions { display: flex; flex-direction: column; gap: 14px; margin-top: 44px; }
+.contribution { display: flex; align-items: baseline; gap: 18px; padding: 18px 26px; border: 1px solid rgb(255 255 255 / .85); border-radius: var(--radius); background: rgb(255 255 255 / .66); box-shadow: var(--shadow-sm); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.contribution:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.contrib-n { flex: none; color: var(--violet); font: 600 13px/1 var(--mono); letter-spacing: .08em; }
 .contribution:nth-child(2) .contrib-n { color: var(--avocado-dark); }
-.contribution h3 { margin: 0 0 10px; color: #33263f; font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
-.contribution p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.contribution p { margin: 0; min-width: 0; color: #33263f; font: 500 17px/1.5 var(--display); letter-spacing: -.01em; }
+.contribution strong { color: var(--violet-dark); font-weight: 700; }
+@media (min-width: 960px) { .contribution p { font-size: min(18.5px, 1.42vw); white-space: nowrap; } }
 
 /* ---------- sections ---------- */
 .section { padding: 96px 0; border-bottom: 1px solid var(--rule); }
@@ -342,6 +345,9 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
 .authors sup, .affiliations sup, .equal-note sup { margin-left: 1px; color: var(--violet); font-size: .6em; font-weight: 600; }
 .affiliations { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin: 12px 0 0; color: var(--muted); font-size: 15px; }
 .equal-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.author-emails { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin: 6px 0 0; color: var(--muted); font: 500 13.5px/1.5 var(--mono); }
+.author-emails a { color: var(--violet-dark); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.author-emails a:hover, .author-emails a:focus-visible { border-bottom-color: currentColor; }
 .resource-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 
 /* ---------- benchmark ---------- */
