@@ -352,7 +352,8 @@
         var panel = document.getElementById(t.getAttribute("aria-controls"));
         if (!on && !panel.hidden) $$("video, audio", panel).forEach(function (m) { m.pause(); });
         panel.hidden = !on;
-        if (on && panel.classList.contains("ex-panel")) renderPanel(panel);
+        var exp = panel.classList.contains("ex-panel") ? panel : $(".ex-panel", panel);
+        if (on && exp) renderPanel(exp);
       });
       if (focus) tab.focus();
     }
@@ -561,7 +562,7 @@
     renderExample(panel, comp, 0, 0);
   }
 
-  $$(".ex-panel:not([hidden])").forEach(renderPanel);
+  $$(".ex-tab:not([hidden]) .ex-panel, .ex-panel.tabpanel:not([hidden])").forEach(renderPanel);
 
   /* ---------- copy BibTeX ---------- */
   var copy = $(".copy-button");

@@ -9,11 +9,11 @@
 <meta property="og:title" content="OmniSyntax: Code as a Unified Multimodal Representation for Agents">
 <meta property="og:description" content="A training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#121016">
+<meta name="theme-color" content="#fcfbf8">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp" imagesrcset="assets/examples/avi/avi-021-800w.webp 800w, assets/examples/avi/avi-021.webp 1024w" imagesizes="(max-width: 720px) 90vw, 400px">
 <script defer src="assets/js/site.js"></script>
@@ -49,11 +49,24 @@
       <span class="hero-title">Code as a Unified Multimodal Representation for Agents</span>
     </h1>
     <p class="hero-tagline">A training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs.</p>
-    <div class="hero-actions">
-      <!-- Paper / arXiv / Code: replace these disabled buttons with links when they are public. -->
-      <button class="button button-light" type="button" disabled>Paper <small>coming soon</small></button>
-      <button class="button button-ghost" type="button" disabled>arXiv <small>coming soon</small></button>
-      <button class="button button-ghost" type="button" disabled>Code <small>coming soon</small></button>
+    <div class="hero-meta">
+      <p class="authors">
+        <span class="author">Yuanhao Ban<sup>1,*</sup></span>
+        <span class="author">Hengguang Zhou<sup>1,*</sup></span>
+        <span class="author">Jiaqi Feng<sup>2</sup></span>
+        <span class="author">Xiaohuan Pei<sup>1</sup></span>
+        <span class="author">Justin Cui<sup>1</sup></span>
+        <span class="author">Cho-Jui Hsieh<sup>1</sup></span>
+      </p>
+      <p class="affiliations"><span><sup>1</sup>University of California, Los Angeles</span> <span><sup>2</sup>Tsinghua University</span></p>
+      <p class="equal-note"><sup>*</sup>Equal contribution</p>
+      <p class="author-emails"><a href="mailto:banyh2000@gmail.com">banyh2000@gmail.com</a><span aria-hidden="true">&middot;</span><a href="mailto:hgzhou42@g.ucla.edu">hgzhou42@g.ucla.edu</a></p>
+      <div class="resource-links">
+        <!-- Resource links: replace these disabled buttons with arXiv / PDF / Code links. -->
+        <button class="button resource-button" type="button" disabled>arXiv <small>coming soon</small></button>
+        <button class="button resource-button" type="button" disabled>PDF <small>coming soon</small></button>
+        <button class="button resource-button" type="button" disabled>Code <small>coming soon</small></button>
+      </div>
     </div>
 
     <section class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Real examples: original input, the program written for it, and its replay without the source">
@@ -119,60 +132,34 @@
         <p class="eyebrow">Key results</p>
         <h2 id="findings-title">Four findings</h2>
       </div>
-      <p>We test three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, both as the reconstructor that writes the programs and as the solver that reads them, in all nine pairings, on five existing multimodal benchmarks (described below). Each card links to examples or tables on this page.</p>
+      <p>We test three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, both as the reconstructor that writes the programs and as the solver that reads them, on OmniRead, which tests five cross-modal scenarios.</p>
     </div>
     <ol class="four">
       <li class="four-card">
         <span class="four-n">01</span>
         <h3>Programs let a solver use information from a modality it cannot process directly.</h3>
         <p class="four-big"><span class="count" data-to="50.0">50.0</span>% <span class="four-arrow" aria-hidden="true">&rarr;</span><span class="sr-only">to</span> <span class="count" data-to="68.0">68.0</span>%</p>
-        <p>GPT-6-Astra cannot take audio as input natively. Given the audio code reconstructed by Claude Opus 5.5, its accuracy increases from 50.0% to 68.0%, comparable to the native multimodal model Gemini 4 Argon (64.0% on the original audio and video).</p>
-        <a class="four-link" href="#examples" data-tab="av">See audio-video examples <span aria-hidden="true">&rarr;</span></a>
+        <p>GPT-6-Astra cannot take audio as input natively. Given the audio code reconstructed by Claude Opus 5.5, its accuracy increases from 50.0% to 68.0%, comparable to the native multimodal model Gemini 4 Argon.</p>
       </li>
       <li class="four-card">
         <span class="four-n">02</span>
         <h3>Reasoning over programs can improve cross-modal fusion.</h3>
-        <p class="four-big">+<span class="count" data-to="3.0">3.0</span> <span class="four-sep">/</span> +<span class="count" data-to="4.0">4.0</span> <span class="four-sep">/</span> +<span class="count" data-to="16.7">16.7</span></p>
+        <p class="four-big four-trio"><span class="tri">+<span class="count" data-to="3.0">3.0</span><small>image&ndash;table</small></span><span class="tri">+<span class="count" data-to="4.0">4.0</span><small>image&ndash;3D</small></span><span class="tri">+<span class="count" data-to="16.7">16.7</span><small>image&ndash;robot</small></span></p>
         <p>Compared with its performance on the original inputs, GPT-6-Astra gains 3.0, 4.0 and 16.7 points on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion, respectively.</p>
-        <a class="four-link" href="#examples" data-tab="ir">See robot examples <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">03</span>
         <h3>Programs transfer across models without adaptation.</h3>
         <p class="four-big"><span class="count" data-to="68.0">68.0</span>% <span class="four-sep">vs.</span> <span class="count" data-to="62.0">62.0</span>%</p>
         <p>On audio-video tasks, GPT-6-Astra achieves 68.0% accuracy reading programs written by Claude Opus 5.5, compared with 62.0% reading its own.</p>
-        <a class="four-link" href="#main-table">See the pairwise table <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">04</span>
         <h3>Native modality support does not guarantee that a model can write or interpret OmniSyntax programs well.</h3>
         <p class="four-big">&minus;<span class="count" data-to="12.4">12.4</span> <span class="four-sep">points</span></p>
         <p>Although Gemini 4 Argon accepts every modality in these benchmarks, its programs score 12.4 points below those written by GPT-6-Astra, averaged over the three solvers.</p>
-        <a class="four-link" href="#results">See the overall scores <span aria-hidden="true">&rarr;</span></a>
       </li>
     </ol>
-  </div>
-</section>
-
-<section class="paper-intro" id="authors" aria-label="Authors and resources">
-  <div class="shell">
-    <p class="authors">
-      <span class="author">Yuanhao Ban<sup>1,*</sup></span>
-      <span class="author">Hengguang Zhou<sup>1,*</sup></span>
-      <span class="author">Jiaqi Feng<sup>2</sup></span>
-      <span class="author">Xiaohuan Pei<sup>1</sup></span>
-      <span class="author">Justin Cui<sup>1</sup></span>
-      <span class="author">Cho-Jui Hsieh<sup>1</sup></span>
-    </p>
-    <p class="affiliations"><span><sup>1</sup>University of California, Los Angeles</span> <span><sup>2</sup>Tsinghua University</span></p>
-    <p class="equal-note"><sup>*</sup>Equal contribution</p>
-    <p class="author-emails"><a href="mailto:banyh2000@gmail.com">banyh2000@gmail.com</a><span aria-hidden="true">&middot;</span><a href="mailto:hgzhou42@g.ucla.edu">hgzhou42@g.ucla.edu</a></p>
-    <div class="resource-links">
-      <!-- Resource links: replace these disabled buttons with arXiv / PDF / Code links. -->
-      <button class="button resource-button" type="button" disabled>arXiv <small>coming soon</small></button>
-      <button class="button resource-button" type="button" disabled>PDF <small>coming soon</small></button>
-      <button class="button resource-button" type="button" disabled>Code <small>coming soon</small></button>
-    </div>
   </div>
 </section>
 
@@ -305,6 +292,11 @@
         </tbody>
       </table>
     </div>
+
+    <figure class="figure mods-figure" data-anim="modalities">
+      <a href="assets/img/modalities.webp"><img src="assets/img/modalities.webp" srcset="assets/img/modalities-1200w.webp 1200w, assets/img/modalities.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="3125" loading="lazy" decoding="async" alt="Six rows, one per modality (audio, video, image, 3D scan, multi-view, robot). Each row shows the original observation on the left, an excerpt of the program written by the reconstructor in the middle, and the replay rendered from that program without the source on the right."></a>
+      <figcaption><b>OmniSyntax encodes every modality as a program.</b> From left to right: the original observation, an excerpt of the final program, and the replay obtained by executing the program. Audio is shown as log-mel spectrograms on shared axes and video as frames at the same timestamps in three shots; 3D, multi-view and robot replays are rendered from the source cameras.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -317,11 +309,6 @@
       </div>
       <p>OmniRead tests two properties of the code representation: whether task-blind programs preserve what a task needs to match or surpass raw media, and whether they transfer across solvers, including solvers without native modality encoders. It combines five existing benchmarks, each with at least two modalities.</p>
     </div>
-
-    <figure class="figure" data-anim="modalities">
-      <a href="assets/img/modalities.webp"><img src="assets/img/modalities.webp" srcset="assets/img/modalities-1200w.webp 1200w, assets/img/modalities.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="3125" loading="lazy" decoding="async" alt="Six rows, one per modality (audio, video, image, 3D scan, multi-view, robot). Each row shows the original observation on the left, an excerpt of the program written by the reconstructor in the middle, and the replay rendered from that program without the source on the right."></a>
-      <figcaption><b>OmniSyntax encodes every modality as a program.</b> From left to right: the original observation, an excerpt of the final program, and the replay obtained by executing the program. Audio is shown as log-mel spectrograms on shared axes and video as frames at the same timestamps in three shots; 3D, multi-view and robot replays are rendered from the source cameras.</figcaption>
-    </figure>
 
     <h3 class="sub">Five tasks</h3>
     <ul class="tasks">
@@ -362,46 +349,6 @@
       </li>
     </ul>
     <p class="table-note">The OmniRead score <i>S</i> of a reconstructor&ndash;solver pair is the unweighted mean of the five component scores, each on its official metric scaled to 0&ndash;100. Each solver is also evaluated on the original media it can process; a component with audio is not applicable to a solver that cannot hear.</p>
-
-    <h3 class="sub" id="paper-examples">Benchmark examples from the paper</h3>
-    <div class="tablist" role="tablist" aria-label="Benchmark example figures">
-      <button type="button" role="tab" id="pt-avi" aria-controls="pp-avi">AVI</button>
-      <button type="button" role="tab" id="pt-av" aria-controls="pp-av">AV</button>
-      <button type="button" role="tab" id="pt-it" aria-controls="pp-it">IT</button>
-      <button type="button" role="tab" id="pt-i3d" aria-controls="pp-i3d">I3D</button>
-      <button type="button" role="tab" id="pt-ir" aria-controls="pp-ir">IR</button>
-    </div>
-    <div class="tabpanel" role="tabpanel" id="pp-avi" aria-labelledby="pt-avi" tabindex="0">
-      <figure class="figure" data-anim="bench:avi">
-        <a href="assets/img/bench_icq.webp"><img src="assets/img/bench_icq.webp" srcset="assets/img/bench_icq-1200w.webp 1200w, assets/img/bench_icq.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="3086" loading="lazy" decoding="async" alt="Three ICQ-Highlight items. For each, a row of original frames with the query image and a row of replay frames rendered from the programs, the task text, a program excerpt, and bars comparing the moments predicted from original media, code and replay with the gold moment."></a>
-        <figcaption><b>AVI examples.</b> Green outlines mark frames inside the gold moment. GPT-6-Astra is both the reconstructor and the solver.</figcaption>
-      </figure>
-    </div>
-    <div class="tabpanel" role="tabpanel" id="pp-av" aria-labelledby="pt-av" tabindex="0">
-      <figure class="figure" data-anim="bench:av">
-        <a href="assets/img/bench_av50.webp"><img src="assets/img/bench_av50.webp" srcset="assets/img/bench_av50-1200w.webp 1200w, assets/img/bench_av50.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="1576" loading="lazy" decoding="async" alt="JointAVBench items: four frames and the audio spectrogram of each clip for the original and the replay, with the multiple-choice question, program excerpts and the answers under each setting."></a>
-        <figcaption><b>AV examples.</b> Each block shows four frames and the audio spectrogram of the clip. Claude Opus 5.5 serves as the reconstructor and GPT-6-Astra serves as the solver.</figcaption>
-      </figure>
-    </div>
-    <div class="tabpanel" role="tabpanel" id="pp-it" aria-labelledby="pt-it" tabindex="0">
-      <figure class="figure" data-anim="bench:it">
-        <a href="assets/img/bench_mmqa.webp"><img src="assets/img/bench_mmqa.webp" srcset="assets/img/bench_mmqa-1200w.webp 1200w, assets/img/bench_mmqa.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="2220" loading="lazy" decoding="async" alt="First MultiModalQA item: seven candidate images and their Canvas replays, the table and its replay, the text passages, the question, program excerpts and the answers under each setting."></a>
-        <a href="assets/img/bench_mmqa_2.webp"><img src="assets/img/bench_mmqa_2.webp" srcset="assets/img/bench_mmqa_2-1200w.webp 1200w, assets/img/bench_mmqa_2.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="3130" loading="lazy" decoding="async" alt="Second MultiModalQA item: fifteen candidate images and their Canvas replays, the table and its replay, the text passages, the question, program excerpts and the answers under each setting."></a>
-        <figcaption><b>IT examples.</b> Each candidate image, including distractors, and the table are encoded as programs; the text passages are given verbatim.</figcaption>
-      </figure>
-    </div>
-    <div class="tabpanel" role="tabpanel" id="pp-i3d" aria-labelledby="pt-i3d" tabindex="0">
-      <figure class="figure" data-anim="bench:i3d">
-        <a href="assets/img/bench_msqa.webp"><img src="assets/img/bench_msqa.webp" srcset="assets/img/bench_msqa-1200w.webp 1200w, assets/img/bench_msqa.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="2205" loading="lazy" decoding="async" alt="MSQA items: four point-cloud projections of a scanned room and a referenced object crop, above Blender replays of the scene program from the same cameras and the Canvas replay of the crop, with the situated question and answers."></a>
-        <figcaption><b>I3D examples.</b> For each item, the four fixed point-cloud projections of the scan and the referenced crop (Original) above the source-free replays of the scene program from the same cameras and of the crop program (Replay).</figcaption>
-      </figure>
-    </div>
-    <div class="tabpanel" role="tabpanel" id="pp-ir" aria-labelledby="pt-ir" tabindex="0">
-      <figure class="figure" data-anim="bench:ir">
-        <a href="assets/img/bench_ditto.webp"><img src="assets/img/bench_ditto.webp" srcset="assets/img/bench_ditto-1200w.webp 1200w, assets/img/bench_ditto.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="2533" loading="lazy" decoding="async" alt="Two Ditto-Bench episodes. For each start, camera frames at policy decisions above the replay renders of the scene program read at each decision, the instruction and robot state, a scene-code excerpt, and the outcome under camera images, encoded scene code and ground-truth scene code."></a>
-        <figcaption><b>IR examples.</b> For each start, the top rows show camera frames of the encoded-code episode at policy decisions (Original) and the source-free render of the scene program read at each decision (Replay).</figcaption>
-      </figure>
-    </div>
   </div>
 </section>
 
@@ -413,28 +360,29 @@
         <h2 id="results-title">Results</h2>
       </div>
       <p>Three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, each serve as reconstructor and as solver, at medium reasoning effort. Each task-blind observation is encoded once into a frozen program; the solver receives the benchmark's official prompt with a one-line preface stating that the inputs are source programs.</p>
+      <p>Programs written by GPT-6-Astra are sufficient for every solver: reading them, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon reach <i>S</i> = 50.8, 52.6 and 50.9, each above Gemini 4 Argon on the raw media (50.2).</p>
     </div>
     <div class="results-top">
-      <figure class="figure figure-card" data-anim="scores">
+      <figure class="figure figure-card">
         <a href="assets/img/scores.webp"><img src="assets/img/scores.webp" width="1300" height="680" loading="lazy" decoding="async" alt="Heatmap of the OmniRead score S. Rows are solvers (Opus, Astra, Argon); columns are reconstructors (Opus, Astra, Argon) and the original media. Opus solver: 45.3, 50.8, 37.8, N/A. Astra solver: 46.9, 52.6, 40.3, N/A. Argon solver: 47.1, 50.9, 39.0, and 50.2 on original media."></a>
         <figcaption><b>OmniRead score <i>S</i></b>, higher is better. Rows: solver that executes the tasks; columns: reconstructor that encodes the inputs. Orig.: the same solver on the original media. N/A: the solver cannot take the audio as input. Bold: best reconstructor per row.</figcaption>
       </figure>
       <ul class="findings">
         <li class="finding">
-          <h3>Programs by GPT-6-Astra rival native perception</h3>
-          <p>Decoding GPT-6-Astra's programs gives <span class="num">50.8</span>, <span class="num">52.6</span> and <span class="num">50.9</span> with Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon as solvers, each above Gemini 4 Argon on raw media (<span class="num">50.2</span>).</p>
+          <h3>Perception without a native encoder</h3>
+          <p>On AV, GPT-6-Astra, which has no audio encoder, reaches <span class="num">50.0%</span> from the video program alone. Adding the task-blind audio program written by Claude Opus 5.5 raises it to <span class="num">68.0%</span>, 4.0 points above Gemini 4 Argon on the raw audiovisual media. Reading its own audio and video programs, GPT-6-Astra reaches <span class="num">62.0%</span>.</p>
         </li>
         <li class="finding">
-          <h3>Who writes the code matters most</h3>
-          <p>Gemini 4 Argon's programs yield the lowest <i>S</i> under every solver (<span class="num">37.8&ndash;40.3</span>), trailing GPT-6-Astra's programs by <span class="num">12.4</span> points on average.</p>
+          <h3>Shared code improves cross-modal fusion</h3>
+          <p>On every task where GPT-6-Astra can also take the raw inputs, fused programs beat the original media: <span class="num">+3.0</span> on IT (76.0 vs. 73.0), <span class="num">+4.0</span> on I3D (31.0 vs. 27.0) and <span class="num">+16.7</span> on IR (54.2 vs. 37.5).</p>
         </li>
         <li class="finding">
-          <h3>Audio for a model that cannot hear</h3>
-          <p>On AV, GPT-6-Astra reaches <span class="num">50.0%</span> from the video program alone and <span class="num">68.0%</span> with Claude Opus 5.5's audio program, above Gemini 4 Argon on raw audiovisual media (<span class="num">64.0%</span>).</p>
+          <h3>Programs transfer across solvers</h3>
+          <p>On IR, GPT-6-Astra matches its raw-image score (<span class="num">37.5</span>) when reading scene programs by Claude Opus 5.5. Gemini 4 Argon scores <span class="num">0.7</span> points higher on GPT-6-Astra's programs than on the raw media, and Claude Opus 5.5 reaches <span class="num">50.8</span> from them, above the 45.3 from its own.</p>
         </li>
         <li class="finding">
-          <h3>Fusion gains over raw inputs</h3>
-          <p>GPT-6-Astra on fused programs vs. raw inputs: IT <span class="num">76.0</span> vs. 73.0, I3D <span class="num">31.0</span> vs. 27.0, IR <span class="num">54.2</span> vs. 37.5.</p>
+          <h3>Native perception does not make a good encoder</h3>
+          <p>Gemini 4 Argon is the only model here that accepts every modality natively, yet its programs give the lowest <i>S</i> under every solver (<span class="num">37.8&ndash;40.3</span>), <span class="num">12.4</span> points below GPT-6-Astra's programs on average.</p>
         </li>
       </ul>
     </div>
@@ -552,7 +500,7 @@
         <p class="eyebrow">Qualitative</p>
         <h2 id="examples-title">Examples</h2>
       </div>
-      <p>Browse 112 benchmark items: the original input, the replay rendered from each program without the source, program excerpts, and the answers of each solver next to the gold answer. Solvers read the program text only; replays are shown for inspection. Items where code is right and the original is wrong come first, followed by other cases and by failures, where the original is right and code is wrong.</p>
+      <p>For each task, the figure from the paper comes first, followed by all of its items (112 in total): the original input, the replay rendered from each program without the source, program excerpts, and the answers of each solver next to the gold answer. Solvers read the program text only; replays are shown for inspection. Items where code is right and the original is wrong come first, followed by other cases and by failures, where the original is right and code is wrong.</p>
     </div>
     <div class="tablist tablist-lg" role="tablist" aria-label="Example components" id="ex-tabs">
       <button type="button" role="tab" id="et-avi" aria-controls="ep-avi" data-comp="avi">AVI <small>audio + video + image</small></button>
@@ -561,16 +509,52 @@
       <button type="button" role="tab" id="et-i3d" aria-controls="ep-i3d" data-comp="i3d">I3D <small>image + 3D scan</small></button>
       <button type="button" role="tab" id="et-ir" aria-controls="ep-ir" data-comp="ir">IR <small>image + robot</small></button>
     </div>
-    <div class="tabpanel ex-panel" role="tabpanel" id="ep-avi" aria-labelledby="et-avi" data-comp="avi"
+    <div class="tabpanel ex-tab" role="tabpanel" id="ep-avi" aria-labelledby="et-avi">
+      <figure class="figure ex-paper" data-anim="bench:avi">
+        <a href="assets/img/bench_icq.webp"><img src="assets/img/bench_icq.webp" srcset="assets/img/bench_icq-1200w.webp 1200w, assets/img/bench_icq.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="3086" loading="lazy" decoding="async" alt="Three ICQ-Highlight items. For each, a row of original frames with the query image and a row of replay frames rendered from the programs, the task text, a program excerpt, and bars comparing the moments predicted from original media, code and replay with the gold moment."></a>
+        <figcaption><b>AVI examples.</b> Green outlines mark frames inside the gold moment. GPT-6-Astra is both the reconstructor and the solver.</figcaption>
+      </figure>
+      <h3 class="ex-more">All 25 items</h3>
+      <div class="ex-panel" data-comp="avi"
          data-task="Find the moment in the 150&nbsp;s video that matches the query image as refined by the text; answer with start and end times (correct if the top interval has IoU &ge; 0.5 with a gold window)."></div>
-    <div class="tabpanel ex-panel" role="tabpanel" id="ep-av" aria-labelledby="et-av" data-comp="av"
+    </div>
+    <div class="tabpanel ex-tab" role="tabpanel" id="ep-av" aria-labelledby="et-av">
+      <figure class="figure ex-paper" data-anim="bench:av">
+        <a href="assets/img/bench_av50.webp"><img src="assets/img/bench_av50.webp" srcset="assets/img/bench_av50-1200w.webp 1200w, assets/img/bench_av50.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="1576" loading="lazy" decoding="async" alt="JointAVBench items: four frames and the audio spectrogram of each clip for the original and the replay, with the multiple-choice question, program excerpts and the answers under each setting."></a>
+        <figcaption><b>AV examples.</b> Each block shows four frames and the audio spectrogram of the clip. Claude Opus 5.5 serves as the reconstructor and GPT-6-Astra serves as the solver.</figcaption>
+      </figure>
+      <h3 class="ex-more">All 21 items</h3>
+      <div class="ex-panel" data-comp="av"
          data-task="Pick one of four choices for a question that needs both the sound and the picture. Only Gemini 4 Argon can take the original audio."></div>
-    <div class="tabpanel ex-panel" role="tabpanel" id="ep-it" aria-labelledby="et-it" data-comp="it"
+    </div>
+    <div class="tabpanel ex-tab" role="tabpanel" id="ep-it" aria-labelledby="et-it">
+      <figure class="figure ex-paper" data-anim="bench:it">
+        <a href="assets/img/bench_mmqa.webp"><img src="assets/img/bench_mmqa.webp" srcset="assets/img/bench_mmqa-1200w.webp 1200w, assets/img/bench_mmqa.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="2220" loading="lazy" decoding="async" alt="First MultiModalQA item: seven candidate images and their Canvas replays, the table and its replay, the text passages, the question, program excerpts and the answers under each setting."></a>
+        <a href="assets/img/bench_mmqa_2.webp"><img src="assets/img/bench_mmqa_2.webp" srcset="assets/img/bench_mmqa_2-1200w.webp 1200w, assets/img/bench_mmqa_2.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="3130" loading="lazy" decoding="async" alt="Second MultiModalQA item: fifteen candidate images and their Canvas replays, the table and its replay, the text passages, the question, program excerpts and the answers under each setting."></a>
+        <figcaption><b>IT examples.</b> Each candidate image, including distractors, and the table are encoded as programs; the text passages are given verbatim.</figcaption>
+      </figure>
+      <h3 class="ex-more">All 20 items</h3>
+      <div class="ex-panel" data-comp="it"
          data-task="Answer by composing information across images, a table and text passages; scored by list exact match."></div>
-    <div class="tabpanel ex-panel" role="tabpanel" id="ep-i3d" aria-labelledby="et-i3d" data-comp="i3d"
+    </div>
+    <div class="tabpanel ex-tab" role="tabpanel" id="ep-i3d" aria-labelledby="et-i3d">
+      <figure class="figure ex-paper" data-anim="bench:i3d">
+        <a href="assets/img/bench_msqa.webp"><img src="assets/img/bench_msqa.webp" srcset="assets/img/bench_msqa-1200w.webp 1200w, assets/img/bench_msqa.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="2205" loading="lazy" decoding="async" alt="MSQA items: four point-cloud projections of a scanned room and a referenced object crop, above Blender replays of the scene program from the same cameras and the Canvas replay of the crop, with the situated question and answers."></a>
+        <figcaption><b>I3D examples.</b> For each item, the four fixed point-cloud projections of the scan and the referenced crop (Original) above the source-free replays of the scene program from the same cameras and of the crop program (Replay).</figcaption>
+      </figure>
+      <h3 class="ex-more">All 27 items</h3>
+      <div class="ex-panel" data-comp="i3d"
          data-task="Given the situation (position and facing direction in a scanned room), give a short free-form answer; scored by relaxed match."></div>
-    <div class="tabpanel ex-panel" role="tabpanel" id="ep-ir" aria-labelledby="et-ir" data-comp="ir"
+    </div>
+    <div class="tabpanel ex-tab" role="tabpanel" id="ep-ir" aria-labelledby="et-ir">
+      <figure class="figure ex-paper" data-anim="bench:ir">
+        <a href="assets/img/bench_ditto.webp"><img src="assets/img/bench_ditto.webp" srcset="assets/img/bench_ditto-1200w.webp 1200w, assets/img/bench_ditto.webp 2400w" sizes="(max-width: 1080px) calc(100vw - 32px), 1160px" width="2400" height="2533" loading="lazy" decoding="async" alt="Two Ditto-Bench episodes. For each start, camera frames at policy decisions above the replay renders of the scene program read at each decision, the instruction and robot state, a scene-code excerpt, and the outcome under camera images, encoded scene code and ground-truth scene code."></a>
+        <figcaption><b>IR examples.</b> For each start, the top rows show camera frames of the encoded-code episode at policy decisions (Original) and the source-free render of the scene program read at each decision (Replay).</figcaption>
+      </figure>
+      <h3 class="ex-more">All 19 items</h3>
+      <div class="ex-panel" data-comp="ir"
          data-task="Act as the policy of a simulated robot arm and follow the instruction; an episode succeeds if the simulator's success condition is met within 450 steps."></div>
+    </div>
     <noscript><p class="table-note">The interactive examples need JavaScript.</p></noscript>
   </div>
 </section>
