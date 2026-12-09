@@ -399,28 +399,29 @@
         <h2 id="results-title">Results</h2>
       </div>
       <p>Three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, each serve as reconstructor and as solver, at medium reasoning effort. Each task-blind observation is encoded once into a frozen program; the solver receives the benchmark's official prompt with a one-line preface stating that the inputs are source programs.</p>
+      <p>Programs written by GPT-6-Astra are sufficient for every solver: reading them, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon reach <i>S</i> = 50.8, 52.6 and 50.9, each above Gemini 4 Argon on the raw media (50.2).</p>
     </div>
     <div class="results-top">
-      <figure class="figure figure-card" data-anim="scores">
+      <figure class="figure figure-card">
         <a href="assets/img/scores.webp"><img src="assets/img/scores.webp" width="1100" height="575" loading="lazy" decoding="async" alt="Heatmap of the OmniRead score S. Rows are solvers (Opus, Astra, Argon); columns are reconstructors (Opus, Astra, Argon) and the original media. Opus solver: 45.3, 50.8, 37.8, N/A. Astra solver: 46.9, 52.6, 40.3, N/A. Argon solver: 47.1, 50.9, 39.0, and 50.2 on original media."></a>
         <figcaption><b>OmniRead score <i>S</i></b>, higher is better. Rows: solver that executes the tasks; columns: reconstructor that encodes the inputs. Orig.: the same solver on the original media. N/A: the solver cannot take the audio as input. Bold: best reconstructor per row.</figcaption>
       </figure>
       <ul class="findings">
         <li class="finding">
-          <h3>Programs by GPT-6-Astra rival native perception</h3>
-          <p>Decoding GPT-6-Astra's programs gives <span class="num">50.8</span>, <span class="num">52.6</span> and <span class="num">50.9</span> with Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon as solvers, each above Gemini 4 Argon on raw media (<span class="num">50.2</span>).</p>
+          <h3>Perception without a native encoder</h3>
+          <p>On AV, GPT-6-Astra, which has no audio encoder, reaches <span class="num">50.0%</span> from the video program alone. Adding the task-blind audio program written by Claude Opus 5.5 raises it to <span class="num">68.0%</span>, 4.0 points above Gemini 4 Argon on the raw audiovisual media. Reading its own audio and video programs, GPT-6-Astra reaches <span class="num">62.0%</span>.</p>
         </li>
         <li class="finding">
-          <h3>Who writes the code matters most</h3>
-          <p>Gemini 4 Argon's programs yield the lowest <i>S</i> under every solver (<span class="num">37.8&ndash;40.3</span>), trailing GPT-6-Astra's programs by <span class="num">12.4</span> points on average.</p>
+          <h3>Shared code improves cross-modal fusion</h3>
+          <p>On every task where GPT-6-Astra can also take the raw inputs, fused programs beat the original media: <span class="num">+3.0</span> on IT (76.0 vs. 73.0), <span class="num">+4.0</span> on I3D (31.0 vs. 27.0) and <span class="num">+16.7</span> on IR (54.2 vs. 37.5).</p>
         </li>
         <li class="finding">
-          <h3>Audio for a model that cannot hear</h3>
-          <p>On AV, GPT-6-Astra reaches <span class="num">50.0%</span> from the video program alone and <span class="num">68.0%</span> with Claude Opus 5.5's audio program, above Gemini 4 Argon on raw audiovisual media (<span class="num">64.0%</span>).</p>
+          <h3>Programs transfer across solvers</h3>
+          <p>On IR, GPT-6-Astra matches its raw-image score (<span class="num">37.5</span>) when reading scene programs by Claude Opus 5.5. Gemini 4 Argon scores <span class="num">0.7</span> points higher on GPT-6-Astra's programs than on the raw media, and Claude Opus 5.5 reaches <span class="num">50.8</span> from them, above the 45.3 from its own.</p>
         </li>
         <li class="finding">
-          <h3>Fusion gains over raw inputs</h3>
-          <p>GPT-6-Astra on fused programs vs. raw inputs: IT <span class="num">76.0</span> vs. 73.0, I3D <span class="num">31.0</span> vs. 27.0, IR <span class="num">54.2</span> vs. 37.5.</p>
+          <h3>Native perception does not make a good encoder</h3>
+          <p>Gemini 4 Argon is the only model here that accepts every modality natively, yet its programs give the lowest <i>S</i> under every solver (<span class="num">37.8&ndash;40.3</span>), <span class="num">12.4</span> points below GPT-6-Astra's programs on average.</p>
         </li>
       </ul>
     </div>
