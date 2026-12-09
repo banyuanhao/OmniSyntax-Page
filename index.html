@@ -79,14 +79,6 @@
       <div class="sc-progress" aria-hidden="true"><span></span></div>
     </section>
   </div>
-  <div class="hero-meta-wrap">
-    <ul class="shell hero-meta" aria-label="Headline facts">
-      <li><b>5 modalities</b><span>images, video, audio, 3D scans and robot scenes, each written as a program</span></li>
-      <li><b>5 tasks &middot; 9 pairs</b><span>OmniRead: every reconstructor&ndash;solver pairing of three frontier models</span></li>
-      <li><b>62% vs. 64%</b><span>audio-video QA: GPT-6-Astra, which cannot take audio, vs. native Gemini 4 Argon</span></li>
-      <li><b>+3.0 / +4.0 / +16.7</b><span>points over the original context on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion</span></li>
-    </ul>
-  </div>
 </section>
 
 <nav class="chapter-nav" aria-label="On this page">
@@ -117,17 +109,17 @@
       <article class="contribution">
         <span class="contrib-n">01</span>
         <h3>Code as a unified representation</h3>
-        <p>A coding agent, the reconstructor, encodes an image, video, audio clip, 3D scan, or robot scene into a frozen program, checking its drafts with an executable renderer. Programs from different modalities are concatenated as text, so a reasoning agent, the solver, reads them together with no learned encoder.</p>
+        <p>A coding agent writes each image, video, audio clip, 3D scan or robot scene as a program, checked by rendering it. A solver reads programs from several modalities together as text, with no learned encoder.</p>
       </article>
       <article class="contribution">
         <span class="contrib-n">02</span>
         <h3>OmniRead, a benchmark for writing and reading code</h3>
-        <p>Five existing benchmarks: ICQ-Highlight, JointAVBench, MultiModalQA, MSQA and Ditto-Bench, spanning audio, video, images, tables, 3D scans and robot state. All nine reconstructor&ndash;solver pairings among Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon vary the writer and the reader independently.</p>
+        <p>Five existing benchmarks over audio, video, images, tables, 3D scans and robot state, run for all nine reconstructor&ndash;solver pairs of Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon.</p>
       </article>
       <article class="contribution">
         <span class="contrib-n">03</span>
         <h3>Perception and fusion without encoders</h3>
-        <p>Programs let GPT-6-Astra answer audio-video questions it cannot hear, and reasoning over programs beats the original inputs on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion. Programs written by one model are read by another without adaptation.</p>
+        <p>GPT-6-Astra answers audio-video questions it cannot hear, programs beat the original inputs on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion, and one model's programs work for another.</p>
       </article>
     </div>
   </div>
