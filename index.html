@@ -9,12 +9,13 @@
 <meta property="og:title" content="OmniSyntax: Code as a Unified Multimodal Representation for Agents">
 <meta property="og:description" content="A training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#18151d">
+<meta name="theme-color" content="#121016">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="preload" as="image" href="assets/examples/avi/avi-021.webp">
 <script defer src="assets/examples/examples.js"></script>
 <script defer src="assets/js/site.js"></script>
 </head>
@@ -24,21 +25,23 @@
 
 <header class="site-header">
   <nav class="shell nav-inner" aria-label="Site">
-    <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="24" height="24">OmniSyntax</a>
+    <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="26" height="26">OmniSyntax</a>
     <div class="nav-links">
       <a class="nav-section" href="#findings">Findings</a>
       <a class="nav-section" href="#method">Method</a>
       <a class="nav-section" href="#benchmark">Benchmark</a>
       <a class="nav-section" href="#results">Results</a>
       <a class="nav-section" href="#examples">Examples</a>
-      <a href="#citation">Cite</a>
+      <a class="nav-cite" href="#citation">Cite</a>
     </div>
   </nav>
 </header>
 
 <section class="hero" id="top" aria-labelledby="title">
+  <div class="hero-backdrop" aria-hidden="true"><div class="bd"></div><div class="bd"></div></div>
+  <div class="hero-scrim" aria-hidden="true"></div>
   <div class="shell hero-content">
-    <p class="hero-kicker">&lt;/&gt; executable code for every modality</p>
+    <p class="hero-kicker"><span>&lt;/&gt;</span> executable code for every modality</p>
     <h1 id="title">
       <span class="wordmark">OmniSyntax</span>
       <span class="hero-title">Code as a Unified Multimodal Representation for Agents</span>
@@ -46,10 +49,34 @@
     <p class="hero-tagline">A training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs.</p>
     <div class="hero-actions">
       <!-- Paper / arXiv / Code: replace these disabled buttons with links when they are public. -->
-      <button class="button button-ghost" type="button" disabled>Paper <small>coming soon</small></button>
+      <button class="button button-light" type="button" disabled>Paper <small>coming soon</small></button>
       <button class="button button-ghost" type="button" disabled>arXiv <small>coming soon</small></button>
       <button class="button button-ghost" type="button" disabled>Code <small>coming soon</small></button>
     </div>
+
+    <section class="showcase" id="showcase" aria-roledescription="carousel" aria-label="Real examples: original input, the program written for it, and its replay without the source">
+      <div class="sc-bar">
+        <span class="sc-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sc-label" aria-live="polite">Image &middot; ICQ-Highlight query image &middot; GPT-6-Astra</span>
+        <span class="sc-nav" role="group" aria-label="Choose example"></span>
+        <button class="sc-toggle" type="button" aria-label="Pause animation" hidden><span aria-hidden="true"></span></button>
+      </div>
+      <div class="sc-panes">
+        <figure class="sc-pane sc-orig">
+          <figcaption class="sc-cap"><span class="step">01</span> Original input</figcaption>
+          <div class="sc-media"><div class="layer"><img src="assets/examples/avi/avi-021.webp" width="640" height="640" alt="Original input: an underwater photograph of a dolphin"></div></div>
+        </figure>
+        <figure class="sc-pane sc-code">
+          <figcaption class="sc-cap"><span class="step">02</span> Program <span class="sc-lang">Canvas JavaScript</span></figcaption>
+          <pre class="sc-pre" tabindex="0"><code><span class="ln">const W=1024,H=1024; canvas.width=W;canvas.height=H;</span><span class="ln">function grad(x,y,x2,y2,st){let g=ctx.createLinearGradient(x,y,x2, …</span><span class="ln">ctx.fillStyle=grad(0,0,0,1024,[[0,&#x27;#617a79&#x27;],[.23,&#x27;#396b6c&#x27;],[.49, …</span><span class="ln">// flowing sea surface</span><span class="ln">for(let i=0;i&lt;210;i++){let y=Math.random()*355,x=Math.random()*120 …</span><span class="ln">ctx.save();ctx.filter=&#x27;blur(16px)&#x27;;for(let i=0;i&lt;28;i++){let x=Mat …</span><span class="ln">// bottom rippling sand</span><span class="ln">ctx.fillStyle=grad(0,590,0,1024,[[0,&#x27;rgba(99,143,120,0)&#x27;],[.35,&#x27;rg …</span><span class="ln">for(let j=0;j&lt;22;j++){let yy=592+j*22;ctx.save();ctx.filter=&#x27;blur( …</span><span class="ln">for(let j=0;j&lt;12;j++){ctx.beginPath();let yy=595+j*39;for(let x=-5 …</span><span class="ln">for(let i=0;i&lt;80;i++){let x=Math.random()*1050,y=610+Math.random() …</span></code></pre>
+        </figure>
+        <figure class="sc-pane sc-rep revealed">
+          <figcaption class="sc-cap"><span class="step">03</span> Replay <span class="sc-lang">no source</span></figcaption>
+          <div class="sc-media"><div class="layer"><img src="assets/examples/avi/avi-023.webp" width="640" height="640" alt="Replay: the same scene rendered from the program without the source"></div><span class="sc-scan" aria-hidden="true"></span><span class="sc-wait" aria-hidden="true">executing program&hellip;</span></div>
+        </figure>
+      </div>
+      <div class="sc-progress" aria-hidden="true"><span></span></div>
+    </section>
   </div>
   <div class="hero-meta-wrap">
     <ul class="shell hero-meta" aria-label="Headline facts">
@@ -63,12 +90,13 @@
 
 <nav class="chapter-nav" aria-label="On this page">
   <div class="chapter-inner shell">
-    <a class="chapter-brand" href="#top">OmniSyntax</a>
+    <a class="chapter-brand" href="#top"><img src="assets/favicon.svg" alt="" width="20" height="20">OmniSyntax</a>
     <div class="chapter-links">
       <a href="#overview">Overview</a>
       <a href="#findings">Findings</a>
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
+      <a href="#replays">Replays</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#results">Results</a>
       <a href="#ablations">Ablations</a>
@@ -81,18 +109,22 @@
 <main>
 <section class="work-intro" id="overview" aria-labelledby="overview-title">
   <div class="shell">
-    <h2 id="overview-title">OmniSyntax</h2>
+    <p class="eyebrow">Overview</p>
+    <h2 id="overview-title">One representation for every modality</h2>
     <p class="intro-subtitle">Any model that reads code can perceive a modality it was never trained on.</p>
     <div class="contributions">
       <article class="contribution">
+        <span class="contrib-n">01</span>
         <h3>Code as a unified representation</h3>
         <p>A coding agent, the reconstructor, encodes an image, video, audio clip, 3D scan, or robot scene into a frozen program, checking its drafts with an executable renderer. Programs from different modalities are concatenated as text, so a reasoning agent, the solver, reads them together with no learned encoder.</p>
       </article>
       <article class="contribution">
+        <span class="contrib-n">02</span>
         <h3>OmniRead, a benchmark for writing and reading code</h3>
         <p>Five existing benchmarks: ICQ-Highlight, JointAVBench, MultiModalQA, MSQA and Ditto-Bench, spanning audio, video, images, tables, 3D scans and robot state. All nine reconstructor&ndash;solver pairings among Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon vary the writer and the reader independently.</p>
       </article>
       <article class="contribution">
+        <span class="contrib-n">03</span>
         <h3>Perception and fusion without encoders</h3>
         <p>Programs let GPT-6-Astra answer audio-video questions it cannot hear, and reasoning over programs beats the original inputs on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion. Programs written by one model are read by another without adaptation.</p>
       </article>
@@ -113,30 +145,30 @@
       <li class="four-card">
         <span class="four-n">01</span>
         <h3>Programs let a solver use information from a modality it cannot process directly.</h3>
-        <p class="four-big">50.0% <span aria-hidden="true">&rarr;</span><span class="sr-only">to</span> 68.0%</p>
+        <p class="four-big"><span class="count" data-to="50.0">50.0</span>% <span class="four-arrow" aria-hidden="true">&rarr;</span><span class="sr-only">to</span> <span class="count" data-to="68.0">68.0</span>%</p>
         <p>GPT-6-Astra cannot take audio as input natively. Given the audio code reconstructed by Claude Opus 5.5, its accuracy increases from 50.0% to 68.0%, comparable to the native multimodal model Gemini 4 Argon (64.0% on the original audio and video).</p>
-        <a class="four-link" href="#examples" data-tab="av">See audio-video examples &rarr;</a>
+        <a class="four-link" href="#examples" data-tab="av">See audio-video examples <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">02</span>
         <h3>Reasoning over programs can improve cross-modal fusion.</h3>
-        <p class="four-big">+3.0 <span class="four-sep">/</span> +4.0 <span class="four-sep">/</span> +16.7</p>
+        <p class="four-big">+<span class="count" data-to="3.0">3.0</span> <span class="four-sep">/</span> +<span class="count" data-to="4.0">4.0</span> <span class="four-sep">/</span> +<span class="count" data-to="16.7">16.7</span></p>
         <p>Compared with its performance on the original inputs, GPT-6-Astra gains 3.0, 4.0 and 16.7 points on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion, respectively.</p>
-        <a class="four-link" href="#examples" data-tab="ir">See robot examples &rarr;</a>
+        <a class="four-link" href="#examples" data-tab="ir">See robot examples <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">03</span>
         <h3>Programs transfer across models without adaptation.</h3>
-        <p class="four-big">68.0% <span class="four-vs">vs.</span> 62.0%</p>
+        <p class="four-big"><span class="count" data-to="68.0">68.0</span>% <span class="four-sep">vs.</span> <span class="count" data-to="62.0">62.0</span>%</p>
         <p>On audio-video tasks, GPT-6-Astra achieves 68.0% accuracy reading programs written by Claude Opus 5.5, compared with 62.0% reading its own.</p>
-        <a class="four-link" href="#main-table">See the pairwise table &rarr;</a>
+        <a class="four-link" href="#main-table">See the pairwise table <span aria-hidden="true">&rarr;</span></a>
       </li>
       <li class="four-card">
         <span class="four-n">04</span>
         <h3>Native modality support does not guarantee that a model can write or interpret OmniSyntax programs well.</h3>
-        <p class="four-big">&minus;12.4 <span class="four-unit">points</span></p>
+        <p class="four-big">&minus;<span class="count" data-to="12.4">12.4</span> <span class="four-sep">points</span></p>
         <p>Although Gemini 4 Argon accepts every modality in OmniRead, its programs score 12.4 points below those written by GPT-6-Astra, averaged over the three solvers.</p>
-        <a class="four-link" href="#results">See the OmniRead scores &rarr;</a>
+        <a class="four-link" href="#results">See the OmniRead scores <span aria-hidden="true">&rarr;</span></a>
       </li>
     </ol>
   </div>
@@ -166,7 +198,10 @@
 <section class="section" id="abstract" aria-labelledby="abstract-title">
   <div class="shell">
     <div class="section-head">
-      <h2 id="abstract-title">Abstract</h2>
+      <div>
+        <p class="eyebrow">Paper</p>
+        <h2 id="abstract-title">Abstract</h2>
+      </div>
       <div class="reading abstract">
         <p>Multimodal models typically require a dedicated encoder and alignment training for each new modality. We introduce OmniSyntax, a training-free framework that represents images, video, audio, 3D scans, and robot scenes as executable programs. A coding agent, the reconstructor, writes and revises each program to reconstruct its input, and we verify the reconstruction by running the program without access to the source. A reasoning agent, the solver, can then read programs from multiple modalities together to answer questions or control a robot.</p>
         <p>To evaluate how well agents can write and interpret code representing multimodal contexts, we propose OmniRead, which tests reconstructors and solvers across five multimodal tasks. We found that OmniSyntax enables perception without a modality encoder, allowing models to reason over modalities they were never trained on: GPT-6-Astra, which cannot accept audio input, achieves 62% accuracy on a video-audio question answering subtask, comparable to the performance of the native multimodal model Gemini 4 Argon at 64%. OmniSyntax also enhances cross-modal fusion: for GPT-6-Astra, it outperforms the original context by 3.0, 4.0 and 16.7 points on image&ndash;table, image&ndash;3D and image&ndash;robot-state fusion, respectively. Together, these results establish executable code as a unified, universal, inspectable medium for multimodal perception and fusion.</p>
@@ -178,9 +213,60 @@
 <section class="section section-soft" id="method" aria-labelledby="method-title">
   <div class="shell">
     <div class="section-head">
-      <h2 id="method-title">Method</h2>
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h2 id="method-title">Method</h2>
+      </div>
       <p>OmniSyntax keeps the encoder&ndash;decoder division of multimodal models but replaces learned encoders and continuous latents with a coding agent and executable source code. Nothing is trained: there is no learned codebook, cross-modal projector, or joint alignment stage.</p>
     </div>
+
+    <div class="pipeline" role="img" aria-label="Animated pipeline. An observation of any modality goes to the reconstructor, which writes code. The program is replayed without the source to verify it. The solver reads programs from several modalities as text and outputs an answer or a robot action.">
+      <ol class="pl-steps" aria-hidden="true">
+        <li class="pl-step" style="--i:0">
+          <div class="pl-vis pl-mod">
+            <span class="pl-icon" style="--k:0"><svg viewBox="0 0 48 48"><path d="M6 24h5l3-9 5 20 5-26 5 22 4-12 3 5h6"/></svg><em>audio</em></span>
+            <span class="pl-icon" style="--k:1"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="28" height="24" rx="3"/><path d="M34 20l9-5v18l-9-5z"/></svg><em>video</em></span>
+            <span class="pl-icon" style="--k:2"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="3"/><path d="M6 33l11-11 8 8 6-6 11 11"/><circle cx="31" cy="18" r="3"/></svg><em>image</em></span>
+            <span class="pl-icon" style="--k:3"><svg viewBox="0 0 48 48"><path d="M24 6l16 9v18l-16 9-16-9V15z"/><path d="M8 15l16 9 16-9M24 24v18"/></svg><em>3D scan</em></span>
+            <span class="pl-icon" style="--k:4"><svg viewBox="0 0 48 48"><path d="M10 40h18M19 40V28l8-10 9 4"/><circle cx="19" cy="28" r="3"/><circle cx="27" cy="18" r="3"/><path d="M36 22l4 6M36 22l6 1"/></svg><em>robot</em></span>
+          </div>
+          <h3>Observation</h3>
+          <p>audio, video, image, table, 3D scan or robot scene</p>
+        </li>
+        <li class="pl-step" style="--i:1">
+          <div class="pl-vis pl-write">
+            <span class="bar" style="--w:72%;--k:0"></span><span class="bar in" style="--w:54%;--k:1"></span><span class="bar in" style="--w:80%;--k:2"></span><span class="bar" style="--w:46%;--k:3"></span><span class="bar in" style="--w:64%;--k:4"></span>
+          </div>
+          <h3>Reconstructor writes code</h3>
+          <p>renders, compares with the source, revises</p>
+        </li>
+        <li class="pl-step" style="--i:2">
+          <div class="pl-vis pl-replay">
+            <span class="pl-src">source &times;</span>
+            <img src="assets/examples/avi/avi-003.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
+            <span class="pl-ok">&check; replay</span>
+          </div>
+          <h3>Replay without the source</h3>
+          <p>fresh sandbox; a failed replay counts as missing</p>
+        </li>
+        <li class="pl-step" style="--i:3">
+          <div class="pl-vis pl-read">
+            <span class="chip-c" style="--k:0">video p*</span><span class="chip-c" style="--k:1">audio p*</span><span class="chip-c" style="--k:2">prompt q</span>
+          </div>
+          <h3>Solver reads programs</h3>
+          <p>text tokens only, never the media</p>
+        </li>
+        <li class="pl-step" style="--i:4">
+          <div class="pl-vis pl-out">
+            <span class="out" style="--k:0">B. The chair &check;</span>
+            <span class="out" style="--k:1">move_by(dx=0.06, dy=0.06)</span>
+          </div>
+          <h3>Answer or action</h3>
+          <p>multiple-choice answer, interval, or motion command</p>
+        </li>
+      </ol>
+    </div>
+
     <figure class="figure">
       <a href="assets/img/overview.webp"><img src="assets/img/overview.webp" width="2000" height="712" loading="lazy" decoding="async" alt="Pipeline diagram. (a) An observation of any modality: audio, video, image or table, 3D scan, multi-view, or robot scene. (b, c) The reconstructor, with a toolbox of shell, image viewer, executor and comparison tools, writes a program, renders it, compares the render with the source and revises. (d) The frozen program. (e) Replay in a fresh sandbox with the source removed. (f) Reconstruction check of the replay against the source. (g) The solver reads the video and audio programs plus the prompt and outputs the answer, with no media input."></a>
       <figcaption><b>Overview of OmniSyntax.</b> (a&ndash;c) Encoder: the reconstructor observes the source and iteratively writes, renders, and revises a program with its toolbox. (d&ndash;f) Representation and verification: the frozen program is replayed in a fresh sandbox without the source; a failed replay counts as missing. (g) Decoder: programs from different modalities are concatenated as text tokens and decoded by a solver that never sees the raw media or renders.</figcaption>
@@ -231,7 +317,65 @@
   </div>
 </section>
 
-<section class="section" id="benchmark" aria-labelledby="benchmark-title">
+<section class="section" id="replays" aria-labelledby="replays-title">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Source-free replay</p>
+        <h2 id="replays-title">Original vs. replay</h2>
+      </div>
+      <p>Each pair is an original input and the render of the program written for it, executed without access to the source. Drag the handle, or focus it and use the arrow keys, to compare.</p>
+    </div>
+    <div class="compare-rows">
+      <div class="compare-row">
+        <figure class="compare" style="--ar:1">
+          <div class="compare-stage" style="--ar:1">
+            <img class="compare-base" src="assets/examples/avi/avi-003.webp" width="640" height="640" loading="lazy" decoding="async" alt="Replay: three lions in an enclosure, rendered from a Canvas program">
+            <img class="compare-top" src="assets/examples/avi/avi-001.webp" width="640" height="640" loading="lazy" decoding="async" alt="Original: photograph of three lions in an enclosure">
+            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
+            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): lions query image">
+          </div>
+          <figcaption><b>Image</b> &middot; ICQ-Highlight query image &middot; Canvas JavaScript by GPT-6-Astra</figcaption>
+        </figure>
+        <figure class="compare" style="--ar:1.6667">
+          <div class="compare-stage" style="--ar:1.6667">
+            <img class="compare-base" src="assets/examples/it/it-002.webp" width="1000" height="600" loading="lazy" decoding="async" alt="Replay: Canvas renders of 13 candidate images in the same numbered grid">
+            <img class="compare-top" src="assets/examples/it/it-001.webp" width="1000" height="600" loading="lazy" decoding="async" alt="Original: 13 numbered candidate images">
+            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
+            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): MultiModalQA candidate images">
+          </div>
+          <figcaption><b>Images for a table question</b> &middot; MultiModalQA candidates, one program each &middot; Canvas JavaScript by GPT-6-Astra</figcaption>
+        </figure>
+      </div>
+      <div class="compare-row">
+        <figure class="compare" style="--ar:1.3333">
+          <div class="compare-stage" style="--ar:1.3333">
+            <img class="compare-base" src="assets/examples/i3d/i3d-036.webp" width="320" height="240" loading="lazy" decoding="async" alt="Replay: Blender render of the room program from the isometric camera">
+            <img class="compare-top" src="assets/examples/i3d/i3d-031.webp" width="320" height="240" loading="lazy" decoding="async" alt="Original: isometric projection of a scanned room point cloud">
+            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
+            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): scanned room">
+          </div>
+          <figcaption><b>3D scan</b> &middot; MSQA room, isometric view &middot; Blender Python by GPT-6-Astra</figcaption>
+        </figure>
+        <figure class="compare" style="--ar:1.7778">
+          <div class="compare-stage" style="--ar:1.7778">
+            <img class="compare-base" src="assets/examples/ir/ir-054.webp" width="480" height="270" loading="lazy" decoding="async" alt="Replay: render of the robot scene program from the external camera">
+            <img class="compare-top" src="assets/examples/ir/ir-050.webp" width="480" height="270" loading="lazy" decoding="async" alt="Original: external camera image of the robot arm and table">
+            <span class="compare-tag l">Original</span><span class="compare-tag r">Replay</span>
+            <span class="compare-line" aria-hidden="true"><span class="compare-knob"></span></span>
+            <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Slide between original (left) and replay (right): robot scene">
+          </div>
+          <figcaption><b>Robot scene</b> &middot; Ditto-Bench external camera, first decision &middot; scene code by GPT-6-Astra</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="benchmark" aria-labelledby="benchmark-title">
   <div class="shell">
     <div class="section-head">
       <div>
@@ -327,14 +471,17 @@
   </div>
 </section>
 
-<section class="section section-soft" id="results" aria-labelledby="results-title">
+<section class="section" id="results" aria-labelledby="results-title">
   <div class="shell">
     <div class="section-head">
-      <h2 id="results-title">Results</h2>
+      <div>
+        <p class="eyebrow">Experiments</p>
+        <h2 id="results-title">Results</h2>
+      </div>
       <p>Three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, each serve as reconstructor and as solver, at medium reasoning effort. Each task-blind observation is encoded once into a frozen program; the solver receives the benchmark's official prompt with a one-line preface stating that the inputs are source programs.</p>
     </div>
     <div class="results-top">
-      <figure class="figure">
+      <figure class="figure figure-card">
         <a href="assets/img/scores.webp"><img src="assets/img/scores.webp" width="1100" height="575" loading="lazy" decoding="async" alt="Heatmap of the OmniRead score S. Rows are solvers (Opus, Astra, Argon); columns are reconstructors (Opus, Astra, Argon) and the original media. Opus solver: 45.3, 50.8, 37.8, N/A. Astra solver: 46.9, 52.6, 40.3, N/A. Argon solver: 47.1, 50.9, 39.0, and 50.2 on original media."></a>
         <figcaption><b>OmniRead score <i>S</i></b>, higher is better. Rows: solver; columns: reconstructor. Orig.: the same solver on the original media. N/A: the solver cannot take the audio as input. Bold: best reconstructor per row.</figcaption>
       </figure>
@@ -383,14 +530,17 @@
   </div>
 </section>
 
-<section class="section" id="ablations" aria-labelledby="ablations-title">
+<section class="section section-soft" id="ablations" aria-labelledby="ablations-title">
   <div class="shell">
     <div class="section-head">
-      <h2 id="ablations-title">Ablations</h2>
+      <div>
+        <p class="eyebrow">Analysis</p>
+        <h2 id="ablations-title">Ablations</h2>
+      </div>
       <p>With GPT-6-Astra fixed as the solver, these controlled studies isolate single-modality fidelity, compare reading code with watching its replay, test multi-view integration, and measure how encoding accuracy bounds closed-loop robot control.</p>
     </div>
     <div class="table-grid">
-      <div>
+      <div class="ablation">
         <h3>What an audio reconstructor needs</h3>
         <p>Claude Opus 5.5, which cannot hear, writes the audio program from a growing set of analyses; GPT-6-Astra answers from the audio program alone, on 100 non-speech MMAU clips and the 50 AV questions.</p>
         <div class="table-wrap" role="region" aria-labelledby="audio-cap" tabindex="0">
@@ -406,7 +556,7 @@
           </table>
         </div>
       </div>
-      <div>
+      <div class="ablation">
         <h3>Reading code vs. watching its replay</h3>
         <p>Reading the source beats viewing its source-free replay on every task with compact programs; 150&nbsp;s AVI scene builds occasionally exceed the solver's prompt-size limit. On IR the policy drops from 54.2% with scene code to 33.3% with renders of the same programs.</p>
         <div class="table-wrap" role="region" aria-labelledby="replay-cap" tabindex="0">
@@ -423,7 +573,7 @@
           </table>
         </div>
       </div>
-      <div id="multiview">
+      <div class="ablation" id="multiview">
         <h3>Multi-view integration</h3>
         <p>For the 100 MMSI-Bench questions with the most views (4&ndash;10 photographs each, 628 in total), GPT-6-Astra writes one metric-scale Blender program per question, so an object seen in several views has a single 3D pose. Re-rendering the program back into 2D images costs 12.0 points.</p>
         <div class="table-wrap" role="region" aria-labelledby="mv-cap" tabindex="0">
@@ -438,7 +588,7 @@
           </table>
         </div>
       </div>
-      <div>
+      <div class="ablation">
         <h3>Robot perception</h3>
         <p>The same GPT-6-Astra policy on the 24 IR tasks with camera images, encoded scene code, or simulator oracle scene code in the identical format. Oracle code recovers 5 of the 11 episodes that encoded code fails; precision insertion and ring unlocking rise from 2/4 to 4/4.</p>
         <div class="table-wrap" role="region" aria-labelledby="robot-cap" tabindex="0">
@@ -461,7 +611,7 @@
   </div>
 </section>
 
-<section class="section section-soft" id="examples" aria-labelledby="examples-title">
+<section class="section" id="examples" aria-labelledby="examples-title">
   <div class="shell">
     <div class="section-head">
       <div>
@@ -470,7 +620,7 @@
       </div>
       <p>Browse every exported benchmark item: the original input, the replay rendered from each program without the source, program excerpts, and the answers of each solver next to the gold answer. Solvers read the program text only; replays are shown for inspection. Failure cases are included.</p>
     </div>
-    <div class="tablist" role="tablist" aria-label="Example components" id="ex-tabs">
+    <div class="tablist tablist-lg" role="tablist" aria-label="Example components" id="ex-tabs">
       <button type="button" role="tab" id="et-avi" aria-controls="ep-avi" data-comp="avi">AVI <small>audio + video + image</small></button>
       <button type="button" role="tab" id="et-av" aria-controls="ep-av" data-comp="av">AV <small>audio + video</small></button>
       <button type="button" role="tab" id="et-it" aria-controls="ep-it" data-comp="it">IT <small>image + table</small></button>
@@ -491,10 +641,13 @@
   </div>
 </section>
 
-<section class="section" id="citation" aria-labelledby="citation-title">
+<section class="section section-soft" id="citation" aria-labelledby="citation-title">
   <div class="shell">
     <div class="citation-header">
-      <h2 id="citation-title">Citation</h2>
+      <div>
+        <p class="eyebrow">Cite</p>
+        <h2 id="citation-title">Citation</h2>
+      </div>
       <button class="copy-button" type="button">Copy BibTeX</button>
     </div>
 <pre class="citation-code"><code id="bibtex">@misc{omnisyntax2026,
@@ -506,9 +659,13 @@
 </section>
 </main>
 
-<footer class="shell footer">
-  <span>OmniSyntax: Code as a Unified Multimodal Representation for Agents</span>
-  <span>&copy; 2026 the authors</span>
+<footer class="footer">
+  <div class="shell footer-inner">
+    <span class="footer-brand"><img src="assets/favicon.svg" alt="" width="20" height="20">OmniSyntax</span>
+    <span>Code as a Unified Multimodal Representation for Agents</span>
+    <span>&copy; 2026 the authors</span>
+  </div>
 </footer>
+<script type="application/json" id="showcase-data">[{"mod":"Image","task":"ICQ-Highlight query image","lang":"Canvas JavaScript","by":"GPT-6-Astra","orig":{"t":"img","src":"assets/examples/avi/avi-021.webp","w":640,"h":640},"rep":{"t":"img","src":"assets/examples/avi/avi-023.webp","w":640,"h":640},"file":"query-image program (Canvas)","code":["const W=1024,H=1024; canvas.width=W;canvas.height=H;","function grad(x,y,x2,y2,st){let g=ctx.createLinearGradient(x,y,x2, …","ctx.fillStyle=grad(0,0,0,1024,[[0,'#617a79'],[.23,'#396b6c'],[.49, …","// flowing sea surface","for(let i=0;i<210;i++){let y=Math.random()*355,x=Math.random()*120 …","ctx.save();ctx.filter='blur(16px)';for(let i=0;i<28;i++){let x=Mat …","// bottom rippling sand","ctx.fillStyle=grad(0,590,0,1024,[[0,'rgba(99,143,120,0)'],[.35,'rg …","for(let j=0;j<22;j++){let yy=592+j*22;ctx.save();ctx.filter='blur( …","for(let j=0;j<12;j++){ctx.beginPath();let yy=595+j*39;for(let x=-5 …","for(let i=0;i<80;i++){let x=Math.random()*1050,y=610+Math.random() …"]},{"mod":"Video","task":"JointAVBench clip","lang":"Blender Python","by":"Claude Opus 5.5","orig":{"t":"video","src":"assets/examples/av/av-022.mp4","w":480,"h":270,"poster":"assets/examples/av/av-022-poster.webp"},"rep":{"t":"video","src":"assets/examples/av/av-023.mp4","w":320,"h":180,"poster":"assets/examples/av/av-023-poster.webp"},"file":"video program (4D code): scene.py","code":["import bpy, sys, os, math, random","sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))","argv = sys.argv[sys.argv.index(\"--\") + 1:]","OUT, SAMPLES, FRAMES = argv[0], int(argv[1]), argv[2]","random.seed(7)","for ob in list(bpy.data.objects):","    bpy.data.objects.remove(ob)","sc = bpy.context.scene","import shot_a, shot_b","world = bpy.data.worlds.new(\"w\")","sc.world = world","world.use_nodes = True","bg = world.node_tree.nodes[\"Background\"]"]},{"mod":"3D scan","task":"MSQA scan, isometric view","lang":"Blender Python","by":"GPT-6-Astra","orig":{"t":"img","src":"assets/examples/i3d/i3d-005.webp","w":320,"h":240},"rep":{"t":"img","src":"assets/examples/i3d/i3d-010.webp","w":320,"h":240},"file":"scene program (Blender Python): scene.py","code":["import bpy, math, random","from mathutils import Vector","bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete( …","def mat(n,c):"," m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=Tr …","cream=mat('warm ivory plaster',(.79,.77,.65)); white=mat('porcelai …","def box(n,loc,dim,m):"," bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.contex …","def cyl(n,loc,r,d,m):"," bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=r,depth=d, …","def rod(n,a,b,r,m):"," v=Vector(b)-Vector(a);o=cyl(n,(Vector(a)+Vector(b))/2,r,v.length, …","# floor in observed L footprint"]},{"mod":"Robot scene","task":"Ditto-Bench, external camera","lang":"primitive scene code","by":"GPT-6-Astra","orig":{"t":"img","src":"assets/examples/ir/ir-050.webp","w":480,"h":270},"rep":{"t":"img","src":"assets/examples/ir/ir-054.webp","w":480,"h":270},"file":"scene program, decision 1 (Blender Python)","code":["scene = Scene(units='meters', frame='world_estimated', observation_id= …","scene.add(id='table', shape='box', position=[-0.13565, -0.00595, -0.02 …","scene.add(id='gray_top', shape='box', position=[-0.2, 0.155, 0.087], q …","scene.add(id='gray_side_a', shape='box', position=[-0.19349, 0.19295, …","scene.add(id='gray_side_b', shape='box', position=[-0.20651, 0.11705, …","scene.add(id='blue_board', shape='box', position=[-0.34105, 0.17284, 0 …"]},{"mod":"Image","task":"ICQ-Highlight query image","lang":"Canvas JavaScript","by":"GPT-6-Astra","orig":{"t":"img","src":"assets/examples/avi/avi-016.webp","w":640,"h":640},"rep":{"t":"img","src":"assets/examples/avi/avi-018.webp","w":640,"h":640},"file":"query-image program (Canvas)","code":["const W=1024,H=1024;ctx.clearRect(0,0,W,H);let rand=()=>Math.rando …","// deep turquoise water","poly([[780,570],[1024,595],[1024,1024],[530,1024]],'#21b6b4',null) …","// main mass of island","poly([[0,202],[89,159],[161,98],[204,59],[252,24],[267,0],[415,0], …","// cliff body","poly([[0,653],[107,688],[213,742],[351,793],[484,748],[586,671],[7 …"]}]</script>
 </body>
 </html>

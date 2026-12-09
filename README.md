@@ -17,14 +17,25 @@ Opening `index.html` directly from disk also works.
 ```
 index.html                 the page
 assets/css/style.css       styles
-assets/js/site.js          scroll progress, chapter highlighting, tabs, example viewer, BibTeX copy
+assets/js/site.js          hero showcase, scroll reveal, count-up, compare sliders, tabs, example viewer, BibTeX copy
 assets/favicon.svg         icon
 assets/img/*.webp          figures rendered from the paper PDFs
 assets/examples/           qualitative examples: examples.js (data) and per-task media (webp, mp4, m4a)
 scripts/render_figures.py  re-renders assets/img from the paper's figure PDFs
 ```
 
-Fonts come from Google Fonts (Inter, JetBrains Mono) with system fallbacks. Everything else is local.
+Fonts come from Google Fonts (Space Grotesk for headings, Inter for text, JetBrains Mono for code) with system
+fallbacks. Everything else is local.
+
+## Motion
+
+- The hero cycles through five real examples: the original input, its program typed out line by line, and the
+  source-free replay. Data for the scenes is the JSON block at the end of `index.html` (`#showcase-data`).
+- The "Original vs. replay" sliders sweep once when they scroll into view, then follow the pointer or arrow keys.
+- The method pipeline is CSS-only; the four findings count up; sections fade in as they enter the viewport.
+- All motion is skipped when the reader's system asks for reduced motion: the hero then shows a complete static
+  scene and nothing is hidden. The hero has a pause button, stops when scrolled out of view or when the tab is
+  hidden, and example videos pause when they leave the viewport.
 
 ## Placeholders to fill in later
 

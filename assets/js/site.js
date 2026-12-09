@@ -1,4 +1,5 @@
-// OmniSyntax project page: scroll progress, active chapter, tabs, example viewer, BibTeX copy.
+// OmniSyntax project page: hero showcase, scroll reveal, count-up, compare sliders,
+// tabs, example viewer and BibTeX copy. Vanilla JS; no dependencies.
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -6,37 +7,23 @@
   root.classList.remove("no-js");
   root.classList.add("js");
 
-  /* ---------- scroll progress ---------- */
-  var bar = document.querySelector(".scroll-progress");
-  function onScroll() {
-    var max = root.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
-  }
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var motion = !reduce;
+  var hasIO = "IntersectionObserver" in window;
+  if (motion) root.classList.add("motion");
 
-  /* ---------- active chapter link ---------- */
-  var links = [].slice.call(document.querySelectorAll(".chapter-links a"));
-  if ("IntersectionObserver" in window && links.length) {
-    var byId = {};
-    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var a = byId[e.target.id];
-        if (!a) return;
-        links.forEach(function (l) { l.removeAttribute("aria-current"); });
-        a.setAttribute("aria-current", "true");
-        var box = a.parentNode;
-        if (a.offsetLeft < box.scrollLeft || a.offsetLeft + a.offsetWidth > box.scrollLeft + box.clientWidth) {
-          box.scrollTo({ left: a.offsetLeft - 16, behavior: "smooth" });
-        }
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    Object.keys(byId).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
+  var raf = window.requestAnimationFrame
+    ? function (f) { return window.requestAnimationFrame(f); }
+    : function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
+  var caf = window.cancelAnimationFrame
+    ? function (id) { window.cancelAnimationFrame(id); }
+    : function (id) { clearTimeout(id); };
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return [].slice.call((ctx || document).querySelectorAll(sel)); }
+  function isVideo(n) { return !!n && n.tagName.toLowerCase() === "video"; }
+  function play(v) {
+    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* autoplay refused */ }
   }
 
   /* ---------- small DOM helper ---------- */
@@ -53,16 +40,369 @@
     return n;
   }
 
+  /* ---------- scroll progress ---------- */
+  var bar = $(".scroll-progress");
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var max = root.scrollHeight - innerHeight;
+    if (bar) bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
+  }
+  addEventListener("scroll", function () { if (!ticking) { ticking = true; raf(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* ---------- active chapter link ---------- */
+  var links = $$(".chapter-links a");
+  if (hasIO && links.length) {
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var chapterIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var a = byId[e.target.id];
+        if (!a) return;
+        links.forEach(function (l) { l.removeAttribute("aria-current"); });
+        a.setAttribute("aria-current", "true");
+        var box = a.parentNode;
+        if (a.offsetLeft < box.scrollLeft || a.offsetLeft + a.offsetWidth > box.scrollLeft + box.clientWidth) {
+          box.scrollTo({ left: a.offsetLeft - 16, behavior: motion ? "smooth" : "auto" });
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var t = document.getElementById(id);
+      if (t) chapterIO.observe(t);
+    });
+  }
+
+  /* ---------- scroll reveal ---------- */
+  if (motion && hasIO) {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        revealIO.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
+    $$(".section-head, .contribution, .four-card, .paper-intro .shell, .pipeline, .figure, .equation, .card, h3.sub, " +
+       ".table-wrap, .compare, .task, .table-note, .tablist, .finding, .ablation, .citation-code").forEach(function (n) {
+      if (n.closest(".hero, .tabpanel, .reveal")) return;
+      var p = n.parentNode;
+      var k = p._reveals = (p._reveals || 0) + 1;
+      if (k > 1) n.style.setProperty("--d", Math.min(k - 1, 5) * 90 + "ms");
+      n.classList.add("reveal");
+      revealIO.observe(n);
+    });
+  }
+
+  /* ---------- count-up numbers ---------- */
+  function decimals(s) { return (s.split(".")[1] || "").length; }
+  function countUp(n) {
+    var target = n.getAttribute("data-to");
+    var to = parseFloat(target), dec = decimals(target);
+    var t0 = Date.now(), dur = 1400;
+    (function frame() {
+      var k = Math.min(1, (Date.now() - t0) / dur);
+      n.textContent = k < 1 ? (to * (1 - Math.pow(1 - k, 3))).toFixed(dec) : target;
+      if (k < 1) raf(frame);
+    })();
+  }
+  if (motion && hasIO) {
+    var countIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        countIO.unobserve(e.target);
+        setTimeout(function () { countUp(e.target); }, 250);
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    $$(".count[data-to]").forEach(function (n) {
+      n.textContent = (0).toFixed(decimals(n.getAttribute("data-to")));
+      countIO.observe(n);
+    });
+  }
+
+  /* ---------- off-screen media ---------- */
+  // Example videos pause when they leave the viewport; the hero showcase manages its own clips.
+  var mediaIO = hasIO ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (!e.isIntersecting && !e.target.paused) e.target.pause(); });
+  }) : null;
+
+  /* ---------- hero showcase: original -> program -> replay ---------- */
+  (function showcase() {
+    var box = document.getElementById("showcase");
+    var data = document.getElementById("showcase-data");
+    if (!box || !data) return;
+    var scenes;
+    try { scenes = JSON.parse(data.textContent); } catch (e) { return; }
+    if (!scenes || !scenes.length) return;
+
+    var label = $(".sc-label", box), nav = $(".sc-nav", box), toggle = $(".sc-toggle", box);
+    var origMedia = $(".sc-orig .sc-media", box);
+    var repPane = $(".sc-rep", box), repLayer = $(".sc-rep .layer", box);
+    var lang = $(".sc-code .sc-lang", box), pre = $(".sc-pre", box), codeEl = $(".sc-pre code", box);
+    var progress = $(".sc-progress span", box);
+    var backdrops = $$(".hero-backdrop .bd");
+    if (!label || !nav || !origMedia || !repPane || !repLayer || !codeEl) return;
+
+    var T_INTRO = 800, T_TYPE = 2600, T_EXEC = 650, T_HOLD = 3800;
+    var T_REVEAL = T_INTRO + T_TYPE + T_EXEC, TOTAL = T_REVEAL + T_HOLD;
+    var cur = -1, elapsed = 0, last = 0, timer = null, pending = null;
+    var paused = !motion, visible = true, revealed = true, repNode = null;
+    var lines = [], typed = -1, total = 0, bd = 0;
+
+    function mediaNode(m, alt) {
+      if (m.t === "video") {
+        var v = el("video", { src: m.src, poster: m.poster, width: m.w, height: m.h, muted: true, loop: true, playsinline: true,
+          preload: motion ? "auto" : "none", controls: !motion, "aria-label": alt });
+        v.muted = true; // the property, not only the attribute, allows muted autoplay
+        return v;
+      }
+      return el("img", { src: m.src, width: m.w, height: m.h, alt: alt, decoding: "async" });
+    }
+    function running() { return !paused && visible && !document.hidden; }
+    function syncVideos() { $$("video", box).forEach(function (v) { if (running()) play(v); else v.pause(); }); }
+
+    function swapOriginal(node) {
+      var old = $$(".layer", origMedia);
+      var layer = el("div", { cls: "layer out" }, [node]);
+      origMedia.appendChild(layer);
+      raf(function () { raf(function () {
+        layer.classList.remove("out");
+        old.forEach(function (o) { o.classList.add("out"); });
+      }); });
+      setTimeout(function () {
+        old.forEach(function (o) {
+          $$("video", o).forEach(function (v) { v.pause(); });
+          if (o.parentNode) o.parentNode.removeChild(o);
+        });
+      }, 750);
+      if (running() && isVideo(node)) play(node);
+    }
+
+    function setBackdrop(s) {
+      if (backdrops.length < 2) return;
+      bd = 1 - bd;
+      backdrops[bd].style.backgroundImage = "url(\"" + (s.orig.poster || s.orig.src) + "\")";
+      backdrops[bd].classList.add("on");
+      backdrops[1 - bd].classList.remove("on");
+    }
+
+    function buildCode(s, full) {
+      lines = s.code.map(function (t) {
+        return el("span", { cls: /^\s*(\/\/|#)/.test(t) ? "ln cmt" : "ln", text: full ? t : "" });
+      });
+      total = s.code.reduce(function (n, t) { return n + t.length; }, 0);
+      typed = full ? total : 0;
+      codeEl.replaceChildren.apply(codeEl, lines);
+      codeEl.classList.remove("out");
+      if (pre) pre.scrollTop = 0;
+      if (pre) pre.setAttribute("aria-label", s.file + " (excerpt)");
+    }
+
+    function typeTo(frac) {
+      var code = scenes[cur].code;
+      var want = Math.min(total, Math.round(frac * total));
+      if (want === typed) return;
+      typed = want;
+      var left = want, caretPlaced = false;
+      code.forEach(function (t, i) {
+        var n = Math.max(0, Math.min(t.length, left));
+        left -= t.length;
+        if (lines[i].textContent.length !== n) lines[i].textContent = t.slice(0, n);
+        var caret = !caretPlaced && n < t.length;
+        if (caret) { caretPlaced = true; follow(i); }
+        lines[i].classList.toggle("typing", caret);
+      });
+    }
+
+    // Keep the line being typed in view when the code pane is shorter than the excerpt (narrow screens).
+    function follow(i) {
+      if (!pre) return;
+      var h = lines[0].offsetHeight || 0, room = pre.clientHeight || 0;
+      if (!h || !room) return;
+      var want = Math.max(0, (i + 2) * h - room + 24);
+      if (want > pre.scrollTop) pre.scrollTop = want;
+    }
+
+    function reveal() {
+      revealed = true;
+      if (repNode && repLayer.firstChild !== repNode) repLayer.replaceChildren(repNode);
+      if (isVideo(repNode) && running()) play(repNode);
+      raf(function () {
+        repPane.classList.add("revealed");
+        repPane.classList.remove("scanning");
+        if (motion) raf(function () { repPane.classList.add("scanning"); });
+      });
+    }
+
+    function setProgress() {
+      if (progress) progress.style.transform = "scaleX(" + Math.min(1, elapsed / TOTAL).toFixed(4) + ")";
+    }
+
+    function cancelPending() { if (pending) { clearTimeout(pending); pending = null; } }
+
+    function show(i, full) {
+      var s = scenes[i], first = cur === -1;
+      cur = i;
+      cancelPending();
+      label.textContent = s.mod + " · " + s.task + " · " + s.by;
+      if (lang) lang.textContent = s.lang;
+      dots.forEach(function (d, k) { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+      var img = $("img", origMedia);
+      if (!(first && img && img.getAttribute("src") === s.orig.src)) swapOriginal(mediaNode(s.orig, "Original input: " + s.task));
+      setBackdrop(s);
+      repNode = mediaNode(s.rep, "Replay rendered from the program without the source: " + s.task);
+      if (full) {
+        elapsed = T_REVEAL;
+        buildCode(s, true);
+        reveal();
+      } else {
+        elapsed = 0;
+        revealed = false;
+        lines = []; total = 0; typed = -1;
+        repPane.classList.remove("revealed");
+        repPane.classList.remove("scanning");
+        codeEl.classList.add("out");
+        pending = setTimeout(function () { pending = null; buildCode(s, false); }, 300);
+      }
+      setProgress();
+    }
+
+    function step() {
+      if (elapsed >= TOTAL) { show((cur + 1) % scenes.length, false); return; }
+      if (elapsed >= T_INTRO && lines.length) typeTo(Math.min(1, (elapsed - T_INTRO) / T_TYPE));
+      if (elapsed >= T_REVEAL && !revealed) { typeTo(1); reveal(); }
+      setProgress();
+    }
+
+    function tick() {
+      timer = null;
+      var now = Date.now();
+      elapsed += Math.min(now - last, 250);
+      last = now;
+      step();
+      if (running()) timer = setTimeout(tick, 40);
+    }
+    function refresh() {
+      syncVideos();
+      if (running() && !timer) { last = Date.now(); timer = setTimeout(tick, 40); }
+      else if (!running() && timer) { clearTimeout(timer); timer = null; }
+    }
+
+    var dots = scenes.map(function (s, k) {
+      var b = el("button", { type: "button", "aria-label": "Show example " + (k + 1) + ": " + s.mod + ", " + s.task });
+      b.addEventListener("click", function () { show(k, paused); refresh(); });
+      nav.appendChild(b);
+      return b;
+    });
+
+    function setPaused(p) {
+      paused = p;
+      if (toggle) {
+        toggle.classList.toggle("paused", p);
+        toggle.setAttribute("aria-label", p ? "Play animation" : "Pause animation");
+      }
+      label.setAttribute("aria-live", p ? "polite" : "off");
+      if (p && cur >= 0 && !revealed) {
+        // A paused showcase is never left half-typed.
+        cancelPending();
+        buildCode(scenes[cur], true);
+        reveal();
+        elapsed = T_REVEAL;
+        setProgress();
+      }
+      refresh();
+    }
+
+    if (motion) {
+      if (toggle) {
+        toggle.hidden = false;
+        toggle.addEventListener("click", function () { setPaused(!paused); });
+      }
+      label.setAttribute("aria-live", "off");
+      show(0, false);
+    } else {
+      show(0, true);
+    }
+
+    if (hasIO) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { visible = e.isIntersecting; });
+        refresh();
+      }, { threshold: 0.15 }).observe(box);
+    }
+    document.addEventListener("visibilitychange", refresh);
+    refresh();
+  })();
+
+  /* ---------- original vs. replay sliders ---------- */
+  $$(".compare-stage").forEach(function (stage) {
+    var range = $(".compare-range", stage);
+    var touched = false, dragging = false, anim = null;
+    function set(p) {
+      p = Math.max(0, Math.min(100, p));
+      stage.style.setProperty("--pos", p.toFixed(2) + "%");
+      if (range) {
+        range.value = String(Math.round(p));
+        range.setAttribute("aria-valuetext", Math.round(p) + "% original, " + (100 - Math.round(p)) + "% replay");
+      }
+    }
+    function at(e) {
+      var r = stage.getBoundingClientRect();
+      return r.width ? (e.clientX - r.left) / r.width * 100 : 50;
+    }
+    function interrupt() { touched = true; if (anim !== null) { caf(anim); anim = null; } }
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      interrupt();
+      dragging = true;
+      stage.classList.add("dragging");
+      if (stage.setPointerCapture && e.pointerId !== undefined) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
+      set(at(e));
+    });
+    stage.addEventListener("pointermove", function (e) { if (dragging) set(at(e)); });
+    function end() { dragging = false; stage.classList.remove("dragging"); }
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", end);
+    stage.addEventListener("lostpointercapture", end);
+    if (range) {
+      range.addEventListener("input", function () { interrupt(); set(parseFloat(range.value)); });
+      range.addEventListener("focus", interrupt);
+    }
+    set(50);
+
+    // A short demonstration sweep each time the pair scrolls into view, until the reader takes over.
+    function sweep() {
+      if (touched || anim !== null) return;
+      var t0 = null, dur = 3400;
+      function frame(ts) {
+        if (touched) return;
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur);
+        var e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+        if (k < 1) { set(50 + 36 * Math.sin(e * Math.PI * 2)); anim = raf(frame); }
+        else { set(50); anim = null; }
+      }
+      anim = raf(frame);
+    }
+    if (motion && hasIO) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) setTimeout(sweep, 350); });
+      }, { threshold: 0.6 }).observe(stage);
+    }
+  });
+
   /* ---------- tabs ---------- */
   var tabSelectors = {};
-  document.querySelectorAll("[role=tablist]").forEach(function (list) {
-    var tabs = [].slice.call(list.querySelectorAll("[role=tab]"));
+  $$("[role=tablist]").forEach(function (list) {
+    var tabs = $$("[role=tab]", list);
     function select(tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;
         t.setAttribute("aria-selected", on ? "true" : "false");
         t.tabIndex = on ? 0 : -1;
         var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (!on && !panel.hidden) $$("video, audio", panel).forEach(function (m) { m.pause(); });
         panel.hidden = !on;
         if (on && panel.classList.contains("ex-panel")) renderPanel(panel);
       });
@@ -82,7 +422,7 @@
   });
 
   // Links such as the finding cards can open a given example tab.
-  document.querySelectorAll("a[data-tab]").forEach(function (a) {
+  $$("a[data-tab]").forEach(function (a) {
     a.addEventListener("click", function () {
       var f = tabSelectors[a.dataset.tab];
       if (f) f();
@@ -90,13 +430,34 @@
   });
 
   /* ---------- example viewer ---------- */
+  var codeIO = motion && hasIO ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("is-in");
+      codeIO.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px -6% 0px" }) : null;
+
+  // Code excerpts are built line by line so they can be revealed with a short stagger.
+  function codeBlock(text) {
+    var spans = text.split("\n").map(function (t, k) {
+      var s = el("span", { cls: /^\s*(\/\/|#)/.test(t) ? "cl cmt" : "cl", text: t });
+      if (k) s.style.setProperty("--k", String(Math.min(k, 40)));
+      return s;
+    });
+    var pre = el("pre", { tabindex: "0" }, [el("code", null, spans)]);
+    if (codeIO) codeIO.observe(pre); else pre.classList.add("is-in");
+    return pre;
+  }
 
   function mediaNode(m) {
     var fig = el("figure", { cls: m.t === "video" || m.t === "audio" || m.t === "table" || m.t === "pre" ? "wide" : "" });
     if (m.t === "img") {
       fig.appendChild(el("a", { href: m.src }, [el("img", { src: m.src, width: m.w, height: m.h, loading: "lazy", decoding: "async", alt: m.cap || "example image" })]));
     } else if (m.t === "video") {
-      fig.appendChild(el("video", { src: m.src, poster: m.poster, width: m.w, height: m.h, controls: true, preload: "none", playsinline: true, "aria-label": m.cap || "example video" }));
+      var v = el("video", { src: m.src, poster: m.poster, width: m.w, height: m.h, controls: true, preload: "none", playsinline: true, "aria-label": m.cap || "example video" });
+      if (mediaIO) mediaIO.observe(v);
+      fig.appendChild(v);
     } else if (m.t === "audio") {
       fig.appendChild(el("audio", { src: m.src, controls: true, preload: "none", "aria-label": m.cap || "example audio" }));
     } else if (m.t === "table") {
@@ -133,7 +494,7 @@
     return el("div", { cls: "table-wrap", role: "region", tabindex: "0", "aria-label": "Answers" }, [el("table", null, [el("thead", null, [head]), el("tbody", null, body)])]);
   }
 
-  function renderExample(panel, comp, i) {
+  function renderExample(panel, comp, i, dir) {
     var items = window.OMNI_EXAMPLES[comp];
     var ex = items[i];
     var st = state[comp];
@@ -154,7 +515,8 @@
     if (ex.choices && ex.choices.length) q.appendChild(el("ol", { type: "A" }, ex.choices.map(function (c) { return el("li", { text: c }); })));
     q.appendChild(el("p", { cls: "ex-gold" }, [el("b", { text: "Gold: " }), ex.gold]));
 
-    var card = el("article", { cls: "ex-card", "aria-label": "Example " + (i + 1) }, [head, el("p", { cls: "ex-task", text: panel.dataset.task }), q]);
+    var card = el("article", { cls: "ex-card" + (dir ? (dir < 0 ? " enter back" : " enter") : ""), "aria-label": "Example " + (i + 1) },
+      [head, el("p", { cls: "ex-task", text: panel.dataset.task }), q]);
 
     if ((ex.orig && ex.orig.length) || (ex.replays && ex.replays.length)) {
       var orig = el("div", { cls: "ex-col" }, [el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })])]);
@@ -187,14 +549,17 @@
         if (files.length > 1 || !ex.solver) box.appendChild(el("h5", { text: "Program by " + c.by }));
         c.files.forEach(function (f) {
           box.appendChild(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
-          box.appendChild(el("pre", { tabindex: "0" }, [el("code", { text: f.text })]));
+          box.appendChild(codeBlock(f.text));
         });
       });
-      card.appendChild(el("details", { cls: "ex-code-wrap" }, [el("summary", { text: "Show program excerpts" }), box]));
+      card.appendChild(el("details", { cls: "ex-code-wrap", open: true }, [el("summary", { text: "Program excerpts" }), box]));
     }
 
     var old = st.slot.firstChild;
-    if (old) old.querySelectorAll("video, audio").forEach(function (m) { m.pause(); });
+    if (old) {
+      $$("video, audio", old).forEach(function (m) { m.pause(); if (mediaIO && isVideo(m)) mediaIO.unobserve(m); });
+      if (codeIO) $$("pre", old).forEach(function (p) { codeIO.unobserve(p); });
+    }
     st.slot.replaceChildren(card);
   }
 
@@ -203,34 +568,36 @@
     if (state[comp] || !window.OMNI_EXAMPLES || !window.OMNI_EXAMPLES[comp]) return;
     var items = window.OMNI_EXAMPLES[comp];
     var st = state[comp] = { i: 0 };
+    var go = function (k, dir) { if (k !== st.i) renderExample(panel, comp, k, dir); };
     var prev = el("button", { type: "button", cls: "nav-btn", "aria-label": "Previous example", text: "← Prev" });
     var next = el("button", { type: "button", cls: "nav-btn", "aria-label": "Next example", text: "Next →" });
     st.count = el("span", { cls: "ex-count", "aria-live": "polite" });
     st.dots = items.map(function (ex, k) {
       var kind = /^Code right/.test(ex.tag) ? "win" : /^Original right/.test(ex.tag) ? "loss" : "";
       var b = el("button", { type: "button", cls: kind, "aria-label": "Example " + (k + 1) + (ex.tag ? ": " + ex.tag : ""), title: ex.tag || "", text: String(k + 1) });
-      b.addEventListener("click", function () { renderExample(panel, comp, k); });
+      b.addEventListener("click", function () { go(k, k < st.i ? -1 : 1); });
       return b;
     });
-    prev.addEventListener("click", function () { renderExample(panel, comp, (st.i - 1 + items.length) % items.length); });
-    next.addEventListener("click", function () { renderExample(panel, comp, (st.i + 1) % items.length); });
+    prev.addEventListener("click", function () { go((st.i - 1 + items.length) % items.length, -1); });
+    next.addEventListener("click", function () { go((st.i + 1) % items.length, 1); });
     var legend = el("span", { cls: "ex-legend" }, [el("i"), "code right, original wrong", el("i", { cls: "l" }), "original right, code wrong"]);
-    st.slot = el("div");
+    st.slot = el("div", { cls: "ex-slot" });
     panel.replaceChildren(el("div", { cls: "ex-pager" }, [prev, next, st.count, el("div", { cls: "ex-dots" }, st.dots), legend]), st.slot);
-    renderExample(panel, comp, 0);
+    renderExample(panel, comp, 0, 0);
   }
 
   // examples.js loads before this script (both deferred), but render again in case of late data.
-  document.querySelectorAll(".ex-panel:not([hidden])").forEach(renderPanel);
+  $$(".ex-panel:not([hidden])").forEach(renderPanel);
 
   /* ---------- copy BibTeX ---------- */
-  var copy = document.querySelector(".copy-button");
+  var copy = $(".copy-button");
   var code = document.getElementById("bibtex");
   if (copy && code) {
     var label = copy.textContent;
-    var done = function (msg) {
+    var done = function (msg, ok) {
       copy.textContent = msg;
-      setTimeout(function () { copy.textContent = label; }, 2000);
+      copy.classList.toggle("done", !!ok);
+      setTimeout(function () { copy.textContent = label; copy.classList.remove("done"); }, 2000);
     };
     var selectText = function () {
       var range = document.createRange();
@@ -240,12 +607,12 @@
       sel.addRange(range);
       var ok = false;
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-      done(ok ? "Copied" : "Selected: press Ctrl+C");
+      done(ok ? "Copied" : "Selected: press Ctrl+C", ok);
     };
     copy.addEventListener("click", function () {
       var text = code.textContent;
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, selectText);
+        navigator.clipboard.writeText(text).then(function () { done("Copied", true); }, selectText);
       } else {
         selectText();
       }
