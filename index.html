@@ -108,7 +108,7 @@
       <article class="contribution">
         <span class="contrib-n">01</span>
         <h3>Code as a unified representation</h3>
-        <p>A coding agent writes each image, video, audio clip, 3D scan or robot scene as a program, checked by rendering it. A solver reads programs from several modalities together as text, with no learned encoder.</p>
+        <p>A coding agent, the reconstructor, writes each image, video, audio clip, 3D scan or robot scene as a program, checked by rendering it. A reasoning agent, the solver, reads programs from several modalities together as text, with no learned encoder.</p>
       </article>
       <article class="contribution">
         <span class="contrib-n">02</span>
@@ -131,7 +131,7 @@
         <p class="eyebrow">Key results</p>
         <h2 id="findings-title">Four findings</h2>
       </div>
-      <p>Four observations emerge from evaluating all nine reconstructor&ndash;solver pairs on OmniRead. Each card links to examples or tables on this page.</p>
+      <p>We test three frontier models, Claude Opus 5.5, GPT-6-Astra and Gemini 4 Argon, both as the reconstructor that writes the programs and as the solver that reads them, in all nine pairings, on five existing multimodal benchmarks (described below). Each card links to examples or tables on this page.</p>
     </div>
     <ol class="four">
       <li class="four-card">
@@ -159,8 +159,8 @@
         <span class="four-n">04</span>
         <h3>Native modality support does not guarantee that a model can write or interpret OmniSyntax programs well.</h3>
         <p class="four-big">&minus;<span class="count" data-to="12.4">12.4</span> <span class="four-sep">points</span></p>
-        <p>Although Gemini 4 Argon accepts every modality in OmniRead, its programs score 12.4 points below those written by GPT-6-Astra, averaged over the three solvers.</p>
-        <a class="four-link" href="#results">See the OmniRead scores <span aria-hidden="true">&rarr;</span></a>
+        <p>Although Gemini 4 Argon accepts every modality in these benchmarks, its programs score 12.4 points below those written by GPT-6-Astra, averaged over the three solvers.</p>
+        <a class="four-link" href="#results">See the overall scores <span aria-hidden="true">&rarr;</span></a>
       </li>
     </ol>
   </div>
