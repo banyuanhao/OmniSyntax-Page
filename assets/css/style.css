@@ -865,3 +865,9 @@ html.lb-open { overflow: hidden; }
   .lb-bar { padding: 8px; }
   .lb-cap { max-height: 18vh; font-size: 12.5px; }
 }
+
+/* acknowledgments */
+.ack-list { max-width: 900px; margin: 0; padding: 0 0 0 18px; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.7; }
+.ack-list li { margin: 2px 0; }
+.ack-list li::marker { color: var(--muted); }
+.ack-note { max-width: 900px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
