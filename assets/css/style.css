@@ -101,12 +101,12 @@ button:disabled { cursor: not-allowed; }
 .wordmark { display: block; color: var(--ink); font: 700 clamp(48px, 7vw, 80px)/1.05 var(--display); letter-spacing: -.035em; }
 .hero-title { display: block; margin: 24px auto 0; color: #444; font: 400 clamp(20px, 2.3vw, 30px)/1.35 var(--display); letter-spacing: -.01em; white-space: nowrap; }
 .hero-tagline { max-width: 680px; margin: 16px auto 0; color: var(--muted); font-size: 17px; line-height: 1.6; text-wrap: balance; }
-.hero-meta { margin-top: 28px; }
+.hero-meta { margin-top: 40px; }
 .motion .hero-content > :not(.showcase) { animation: rise .8s var(--ease) both; }
 .motion .hero-content > h1 { animation-delay: .06s; }
 .motion .hero-content > .hero-tagline { animation-delay: .12s; }
-.motion .hero-content > .hero-meta { animation-delay: .18s; }
-.motion .showcase { animation: rise 1s var(--ease) .26s both; }
+.motion .hero-content > .hero-meta { animation-delay: .34s; }
+.motion .showcase { animation: rise 1s var(--ease) .18s both; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* authors (inside the hero) */
