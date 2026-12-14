@@ -2,14 +2,11 @@
 """Build the interactive 3D assets of the I3D (MSQA) examples and link them into assets/examples/data/i3d.js.
 
 For each example item this writes, under assets/examples/i3d3d/:
-  scan-<id>-xyz.bin   a random subsample of the original scan (at most half of its points, at most MAX_POINTS),
-                      positions as little-endian uint16 x, y, z scaled into the sample's bounding box
-  scan-<id>-rgb.bin   the recorded colours of the same points, uint8 r, g, b
   rep-<id>-<by>.glb   the GLB exported by Blender from each reconstructor's replayed scene program, copied unchanged
 
-and adds to the item `scan3d` (files, point counts, sampled fraction, bounds and a default camera that matches the
-fixed isometric projection), `glb` to each replay, and `v3d: true` to the fixed projection images that the
-interactive views replace on the page (they stay as the fallback).
+and adds to the item `view3d` (the scan's bounds and a default camera that matches the fixed isometric projection),
+`glb` to each replay, and `v3d: true` to the fixed replay projections that the interactive view replaces on the page
+(they stay as the fallback). No scan data is written: the scan is read only for its bounds.
 
 Inputs (all read-only):
   --pack   the MSQA benchmark pack: items.jsonl and media/encoder_inputs/<scene>/{observation.npz,camera_contract.json}
@@ -31,9 +28,6 @@ PAGE = Path(__file__).resolve().parents[1]
 OUT = PAGE / 'assets/examples/i3d3d'
 DATA = PAGE / 'assets/examples/data/i3d.js'
 PREFIX = '(window.OMNI_EXAMPLES = window.OMNI_EXAMPLES || {}).i3d = '
-SEED = 20261209
-FRACTION = 0.5       # never publish more than half of a scan's points
-MAX_POINTS = 150000  # and at most this many per scene
 BY = {'GPT-6-Astra': 'astra', 'Claude Opus 5.5': 'opus', 'Gemini 4 Argon': 'argon'}
 VIEWS = ('front', 'side', 'top', 'isometric')
 # example index -> MSQA question id (matched on the exact situation and question text)
@@ -146,23 +140,12 @@ def main():
             points, colors = np.asarray(z['points'], np.float32), np.asarray(z['colors'])
         if points.ndim != 2 or points.shape[1] != 3 or colors.shape != points.shape or not np.isfinite(points).all():
             raise SystemExit(f'{scene}: unexpected scan arrays')
-        n_all = len(points)
-        n = min(int(n_all * FRACTION), MAX_POINTS)
-        pick = np.sort(np.random.default_rng(SEED).choice(n_all, size=n, replace=False))
-        p, c = points[pick], colors[pick]
-        lo, hi = p.min(0), p.max(0)
-        q16 = np.rint((p - lo) / (hi - lo) * 65535).astype('<u2')
-        rgb = np.clip(np.rint(c), 0, 255).astype(np.uint8)
-        xyz_name, rgb_name = f'scan-{tag}-xyz.bin', f'scan-{tag}-rgb.bin'
-        (OUT / xyz_name).write_bytes(q16.tobytes())
-        (OUT / rgb_name).write_bytes(rgb.tobytes())
-        total += q16.nbytes + rgb.nbytes
+        lo, hi = points.min(0), points.max(0)
         contract = json.loads((src / 'camera_contract.json').read_text())
-        item['scan3d'] = dict(points='assets/examples/i3d3d/' + xyz_name, colors='assets/examples/i3d3d/' + rgb_name,
-                              n=n, total=n_all, fraction=round(n / n_all, 4),
-                              bounds=[[round(float(x), 5) for x in lo], [round(float(x), 5) for x in hi]],
+        item.pop('scan3d', None)
+        item['view3d'] = dict(bounds=[[round(float(x), 5) for x in lo], [round(float(x), 5) for x in hi]],
                               view=default_view(contract))
-        row = [f'item {k}: {qid} {scene} points {n}/{n_all} ({n / n_all:.0%})']
+        row = [f'item {k}: {qid} {scene}']
         span = hi - lo
         for rep in item['replays']:
             by = BY[rep['by']]
@@ -179,11 +162,7 @@ def main():
             total += (OUT / name).stat().st_size
             rep['glb'] = 'assets/examples/i3d3d/' + name
             row.append(f'{by} {tris} tris {(OUT / name).stat().st_size} B')
-        # the fixed projections the interactive views replace (paper-figure items have bare view captions)
-        for m in item['orig']:
-            cap = m.get('cap', '')
-            if cap.startswith('point-cloud projection:') or cap in VIEWS:
-                m['v3d'] = True
+        # the fixed Blender projections the interactive view replaces (paper-figure items have bare view captions)
         order = [m.get('cap', '').replace('point-cloud projection: ', '') for m in item['orig']]
         for rep in item['replays']:
             for i, m in enumerate(rep['media']):
@@ -192,8 +171,6 @@ def main():
                     m['v3d'] = True
             if sum(bool(m.get('v3d')) for m in rep['media']) != 4:
                 raise SystemExit(f'item {k}: expected four Blender views for {rep["by"]}')
-        if sum(bool(m.get('v3d')) for m in item['orig']) != 4:
-            raise SystemExit(f'item {k}: expected four scan projections')
         print('; '.join(row))
     DATA.write_text(PREFIX + json.dumps(items, ensure_ascii=False, separators=(',', ':')) + ';', encoding='utf-8')
     print(f'total {total} bytes in {OUT.relative_to(PAGE)}')

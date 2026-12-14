@@ -1,5 +1,5 @@
-// OmniSyntax project page: interactive 3D views for the I3D examples. The original scan is drawn as a point
-// cloud and the Blender replay as a mesh; the views of one example share an orbit camera. Plain WebGL 1, no
+// OmniSyntax project page: interactive 3D views for the I3D examples. Each reconstructor's Blender replay is drawn
+// as a mesh with an orbit camera, kept when the reconstructor changes. Plain WebGL 1, no
 // dependencies. Loaded by site.js the first time an example needs it; site.js keeps the fixed projection images
 // as the fallback when WebGL, a file or this script is unavailable.
 (function () {
@@ -22,13 +22,11 @@
     });
   }
   var decoded = {}, recent = [];
-  function sourceKey(src) { return src.kind === "points" ? src.points : src.url; }
+  function sourceKey(src) { return src.url; }
   function loadSource(src) {
     var key = sourceKey(src);
     if (!decoded[key]) {
-      decoded[key] = src.kind === "points"
-        ? Promise.all([fetchBytes(src.points), fetchBytes(src.colors)]).then(function (b) { return decodePoints(src, b[0], b[1]); })
-        : fetchBytes(src.url).then(decodeGLB);
+      decoded[key] = fetchBytes(src.url).then(decodeGLB);
       decoded[key].catch(function () { delete decoded[key]; });
     }
     recent = recent.filter(function (k) { return k !== key; }).concat(key);
@@ -36,15 +34,7 @@
     return decoded[key];
   }
 
-  // Scan sample: uint16 x, y, z scaled into the sample's bounds, and uint8 r, g, b.
-  function decodePoints(src, xyz, rgb) {
-    if (xyz.byteLength !== src.n * 6 || rgb.byteLength !== src.n * 3) throw new Error("point file size");
-    var lo = src.bounds[0], hi = src.bounds[1];
-    return { kind: "points", count: src.n, pos: new Uint16Array(xyz), col: new Uint8Array(rgb),
-      lo: lo, ext: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]] };
-  }
-
-  // Blender GLB export -> flat-shaded triangles in the scan's frame. Node transforms are flattened and glTF's
+  // Blender GLB export -> flat-shaded triangles in the scene's world frame. Node transforms are flattened and glTF's
   // Y-up is undone ((x, y, z) -> (x, -z, y)). Color is each material's base color with simple display shading.
   function decodeGLB(buf) {
     var dv = new DataView(buf), json = null, bin = -1, binLen = 0;
@@ -134,15 +124,13 @@
   /* ---------- shared orbit camera ---------- */
   // home: { target, az, el, height } where height is the scene height visible at the target (the isometric
   // projection's vertical extent), so the default view frames the scene like the fixed isometric image.
-  function Group(scan) {
-    var h = scan.view, b = scan.bounds;
+  function Group(frame) {
+    var h = frame.view, b = frame.bounds;
     this.home = { az: h.az, el: h.el, zoom: 1 };
     this.cam = { az: h.az, el: h.el, zoom: 1 };
     this.target = h.target;
     this.dist = h.height / 2 / TAN;
     this.radius = Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1], b[1][2] - b[0][2]) / 2 || 1;
-    // world diameter of a drawn point, from the sample's density over a room-like surface
-    this.spot = 2 * Math.sqrt(2.2 * (b[1][0] - b[0][0]) * (b[1][1] - b[0][1]) / Math.max(1, scan.n));
     this.views = [];
     this.frame = 0;
   }
@@ -251,7 +239,7 @@
     }
   }
 
-  // Show a source ({kind: "points", ...scan3d} or {kind: "mesh", url}); the camera is kept. onfail(error) runs
+  // Show a source ({kind: "mesh", url}); the camera is kept. onfail(error) runs
   // when it cannot be shown, so the caller can put the fixed images back.
   View.prototype.show = function (src, onfail) {
     var key = sourceKey(src);
@@ -342,20 +330,19 @@
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(v.prog);
-    var pts = d.kind === "points";
     gl.uniformMatrix4fv(v.loc.u_mvp, false, v.group.matrix(w / h));
     gl.uniform3fv(v.loc.u_lo, d.lo);
     gl.uniform3fv(v.loc.u_ext, d.ext);
-    gl.uniform1f(v.loc.u_size, v.group.spot * h / (2 * TAN));
+    gl.uniform1f(v.loc.u_size, 1);
     gl.uniform1f(v.loc.u_max, 10 * dpr);
-    gl.uniform1f(v.loc.u_round, pts ? 1 : 0);
+    gl.uniform1f(v.loc.u_round, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, v.bufs[0]);
     gl.enableVertexAttribArray(v.aPos);
-    gl.vertexAttribPointer(v.aPos, 3, pts ? gl.UNSIGNED_SHORT : gl.FLOAT, pts, 0, 0);
+    gl.vertexAttribPointer(v.aPos, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, v.bufs[1]);
     gl.enableVertexAttribArray(v.aCol);
     gl.vertexAttribPointer(v.aCol, 3, gl.UNSIGNED_BYTE, true, 0, 0);
-    gl.drawArrays(pts ? gl.POINTS : gl.TRIANGLES, 0, d.count);
+    gl.drawArrays(gl.TRIANGLES, 0, d.count);
   };
 
   View.prototype.bind = function () {
@@ -432,7 +419,7 @@
   };
 
   window.OmniScene3D = {
-    group: function (scan) { return new Group(scan); },
+    group: function (frame) { return new Group(frame); },
     decodeGLB: decodeGLB
   };
 })();

@@ -20,14 +20,14 @@ assets/css/style.css       styles
 assets/js/site.js          hero showcase, scroll reveal, count-up, tabs, example viewer, BibTeX copy
 assets/js/figures.js       animated versions of the paper's figures
 assets/js/zoom.js          click/tap-to-zoom viewer for figures, figure panels and example images
-assets/js/scene3d.js       draggable WebGL views of the I3D scans and Blender replays (loaded on first use)
+assets/js/scene3d.js       draggable WebGL view of the I3D Blender replays (loaded on first use)
 assets/favicon.svg         icon
 assets/img/*.webp          figures rendered from the paper PDFs (static fallbacks)
 assets/figs/               data and images for the animated figures (generated, see below)
 assets/figclips/           playable clips of the same items as the benchmark figures
 assets/examples/data/      qualitative examples, one data file per task, loaded when its tab first opens
 assets/examples/<task>/    example media (webp, mp4, m4a)
-assets/examples/i3d3d/     I3D 3D views: scan point samples (.bin) and replay meshes (.glb), see below
+assets/examples/i3d3d/     I3D 3D views: replay meshes (.glb), see below
 scripts/render_figures.py  re-renders assets/img from the paper's figure PDFs
 scripts/extract_figures.py extracts the animated figures' data from the same PDFs
 scripts/build_i3d3d.py     builds assets/examples/i3d3d and links it into the I3D example data
@@ -61,13 +61,13 @@ fallbacks. Everything else is local.
   benchmark figures come first (converted from `assets/figs/figs.js`), then code-right / original-wrong items, a
   mixed case and failures. Media are shown large, at most at their own size; a "Program by" switch picks the
   reconstructor whose replay and program excerpt are shown, and robot items switch between episode recordings.
-- I3D examples show the 3D scan and the Blender replay as two draggable WebGL views (`assets/js/scene3d.js`)
-  instead of four fixed projections: the original scan as a point cloud (a random half of its points, at most
-  150,000) and the mesh that the selected reconstructor's replayed scene program builds. Both views share one
-  orbit camera, which starts at the fixed isometric view and is kept when "Program by" changes; drag to orbit,
+- I3D examples show the Blender replay as a draggable WebGL view (`assets/js/scene3d.js`) instead of four fixed
+  projections: the mesh that the selected reconstructor's replayed scene program builds. The original scan is
+  shown only as its four fixed projection images; no scan data is published. The orbit camera starts at the
+  fixed isometric view and is kept when "Program by" changes; drag to orbit,
   pinch or scroll to zoom (the wheel zooms once the view has been clicked, so page scrolling is never captured),
   arrow keys and +/- from the keyboard, and Reset. Nothing moves on its own. Files load when the view comes near
-  the viewport, and the WebGL contexts are released when another example is shown. The fixed projection images
+  the viewport, and the WebGL context is released when another example is shown. The fixed replay projections
   stay in the data (`v3d: true`) and come back when WebGL, the script or a file is unavailable (also when the
   page is opened from disk, where `fetch` cannot read local files).
 - All motion is skipped when the reader's system asks for reduced motion: the hero then shows a complete static
@@ -76,8 +76,8 @@ fallbacks. Everything else is local.
 
 ## Placeholders to fill in later
 
-- **Links**: the Paper, arXiv, PDF and Code buttons are disabled "coming soon" buttons (also marked with comments).
-- **BibTeX**: a `@misc` entry without venue or arXiv id; update it when the paper is public.
+- **Links**: arXiv and PDF point to arXiv:2612.15424; the Code button is a disabled "coming soon" button.
+- **BibTeX**: the arXiv entry; update it if the paper gets a venue.
 
 ## Content sources
 
@@ -88,15 +88,11 @@ fallbacks. Everything else is local.
   other cases, then failures. Only the paper's three models appear. Media files are web encodings with
   container metadata stripped; video posters are frames taken from each clip.
 - The I3D 3D views (`assets/examples/i3d3d/`) come from the same benchmark runs. Each item was matched to its
-  MSQA question by the exact situation and question text. `scan-<id>-xyz.bin` and `scan-<id>-rgb.bin` hold a
-  random sample (fixed seed) of the XYZRGB scan the reconstructors received, in its world frame (Z up, metres):
-  at most half of its points and at most 150,000; positions as little-endian uint16 scaled into the sample's
-  bounding box, colors as uint8. Each item's `scan3d` field records the counts, the sampled fraction, the
-  bounds and the default camera (taken from the fixed isometric projection). `rep-<id>-<model>.glb` are the GLB
+  MSQA question by the exact situation and question text. Each item's `view3d` field records the scan's bounds
+  and the default camera (taken from the fixed isometric projection); no scan data is stored. `rep-<id>-<model>.glb` are the GLB
   files Blender exported when each reconstructor's final scene program was replayed without the source, copied
   unchanged; the GPT-6-Astra files come from a fresh source-free replay of its saved programs with the same
-  decoder (its scene inspection matches the recorded replay). `scripts/build_i3d3d.py` rebuilds all of it. The scans
-  are derived from ScanNet through MSQA, so their terms of use apply to these files.
+  decoder (its scene inspection matches the recorded replay). `scripts/build_i3d3d.py` rebuilds all of it.
 - The animated figures show the same items, text, numbers and images as the paper's figures: everything in
   `assets/figs/` is read from the figure PDFs by `scripts/extract_figures.py`. The clips in `assets/figclips/`
   are web encodings of the same items.
