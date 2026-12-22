@@ -1016,11 +1016,9 @@ html.lb-open { overflow: hidden; }
 .results-transfer-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 4.3fr); gap: 24px; align-items: start; }
 .four.four-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .four-2x2 .four-card { padding: 16px 18px; }
-.four-2x2 .four-card h3 { margin: 8px 0 10px; font-size: 15.5px; }
+.four-2x2 .four-card h3 { flex: 1; margin: 8px 0 12px; color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.38; }
 .four-2x2 .four-big { margin: 0 0 10px; font-size: clamp(23px, 2.1vw, 29px); }
 .four-2x2 .four-big.four-trio { font-size: clamp(19px, 1.8vw, 24px); }
-.four-2x2 .four-card > p:not(.four-big) { font-size: 13.5px; line-height: 1.55; }
-.four-2x2 .four-card > p.four-sub { flex: 0; margin: 0 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 .four-2x2 .four-card > .four-big:last-child { margin-bottom: 0; }
 
 /* Compact Modality switcher in Figure 2 */
