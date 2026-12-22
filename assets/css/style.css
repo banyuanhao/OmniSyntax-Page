@@ -1034,7 +1034,7 @@ html.lb-open { overflow: hidden; }
 .mr.mr-single { padding-top: 10px; }
 
 /* Compact two-column Benchmark summary (Table 2 style) */
-.bench-two { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 20px; align-items: stretch; }
+.bench-two { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 20px; align-items: start; }
 .bench-track { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; overflow: hidden; }
 .bench-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; padding: 14px 18px 12px; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
 .bench-track-head h3 { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
