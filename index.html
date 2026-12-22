@@ -258,11 +258,10 @@
     </div>
     <div class="table-grid">
       <div class="ablation">
-        <h3>Code versus replay</h3>
-        <p>Beyond filtering out background clutter during reconstruction, code keeps numerical parameters directly inspectable and makes heterogeneous inputs composable within a single textual context. Evaluating GPT-6-Astra on the exact same visual code versus its rendered replay shows code outperforms replay on four of five tasks, led by a 20.9-point advantage on Ditto.</p>
-        <div class="table-wrap" role="region" aria-labelledby="replay-cap" tabindex="0">
+        <h3 id="replay-head">Code versus replay</h3>
+        <p>Reading code directly outperforms viewing its rendered replay on four of five tasks by keeping numerical parameters inspectable and inputs composable in one text context.</p>
+        <div class="table-wrap" role="region" aria-labelledby="replay-head" tabindex="0">
           <table>
-            <caption id="replay-cap"><b>Code versus replay.</b> GPT-6-Astra receives original visual inputs, code text, or rendered replay, with audio withheld on ICQ and JointAV across all three columns.</caption>
             <thead><tr><th class="left" scope="col">Benchmark</th><th scope="col">Original</th><th scope="col">Code</th><th scope="col">Replay</th></tr></thead>
             <tbody>
               <tr><th scope="row">ICQ (no audio)</th><td class="best">48.0</td><td>40.0</td><td class="best">48.0</td></tr>
@@ -275,11 +274,10 @@
         </div>
       </div>
       <div class="ablation" id="multiview">
-        <h3>Modality transfer from multi-view images to a 3D scene</h3>
-        <p>Across the 100 MMSI-Bench questions with the highest view counts, covering 628 multi-view images at 4&ndash;10 views per question, GPT-6-Astra merges all views and camera poses into one Blender 3D scene, preserving cross-view spatial relations lost in 2D projections.</p>
-        <div class="table-wrap" role="region" aria-labelledby="mv-cap" tabindex="0">
+        <h3 id="mv-head">Modality transfer from multi-view images to a 3D scene</h3>
+        <p>Merging multi-view 2D images into a single 3D scene code preserves cross-view spatial relations, outperforming both the original images and rendered 2D replays on MMSI-Bench.</p>
+        <div class="table-wrap" role="region" aria-labelledby="mv-head" tabindex="0">
           <table>
-            <caption id="mv-cap"><b>Modality transfer on MMSI-Bench.</b> GPT-6-Astra accuracy (%) across 100 questions and 628 multi-view images using the official prompt and answer extraction.</caption>
             <thead><tr><th class="left" scope="col">Input to GPT-6-Astra</th><th scope="col">Accuracy (%)</th></tr></thead>
             <tbody>
               <tr><th scope="row">Original multi-view images (4&ndash;10)</th><td>73.0</td></tr>
