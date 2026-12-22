@@ -182,7 +182,7 @@
   }
 
   /* =====================================================================================
-     Overview (method figure): HTML recreation of panels (a) to (g), stepped in order
+     Overview (method figure): HTML recreation of the 5-stage hourglass Figure 1
      ===================================================================================== */
   function buildOverview(stage, lead, fig) {
     var tpl = $("template.af-tpl", fig);
@@ -192,22 +192,18 @@
     var cap = el("p", { cls: "af-caption" });
     stage.appendChild(cap);
     var CAPS = [
-      "(a) The reconstructor observes one modality, read-only, with a fixed task-blind prompt.",
-      "(b) Reconstructor Eₘ works with toolbox Tₘ in a sandbox.",
-      "(c) Revision loop: it writes a program,",
-      "renders it with executor Rₘ,",
-      "compares the render with the source x,",
-      "and revises.",
-      "(c) Revision loop: it writes a program,",
-      "renders it with executor Rₘ,",
-      "compares the render with the source x,",
-      "and stops on acceptance or when the budget runs out. (d) The frozen program p* is source code only.",
-      "(e) p* is replayed via x̂ = Rₘ(p*) in a fresh sandbox without x.",
-      "(f) The replay is checked against the contract (size, frames, duration); a failed replay counts as missing.",
-      "(g) Programs from different modalities are concatenated as text tokens z and decoded by solver D, which never sees the raw media or renders.",
-      "Encoder (a–c), representation and verification (d–f), decoder (g)."
+      "1. Raw Modalities: task-blind observations xₘ across audio, video, image or table, 3D scan, and robot scene.",
+      "2. Encoder Eₘ: a coding agent equipped with modality-specific tools Tₘ in a sandbox.",
+      "Iterative revision loop (step 1): Eₘ writes a code draft pₜ,",
+      "Iterative revision loop (step 2): deterministic executor Rₘ renders x̂ₜ = Rₘ(pₜ),",
+      "Iterative revision loop (step 3): Eₘ compares source xₘ against x̂ₜ,",
+      "and revises pₜ across iterations until it accepts the draft or exhausts its budget.",
+      "3. Code-as-a-Representation: frozen program pₘ* is verified by source-free replay and tokenized to z ∈ V* (inspectable, unified, universal).",
+      "4. Decoder D: reads program tokens z together with query q to compute y = D(z, q) without raw media or renders.",
+      "5. Tasks: outputs answers, temporal intervals, or closed-loop robot actions y.",
+      "Overview of OmniSyntax: Raw Modalities → Encoder Eₘ → Code pₘ* (Inspectable · Unified · Universal) → Decoder D → Tasks."
     ];
-    var DUR = [1600, 1600, 950, 950, 950, 950, 750, 750, 750, 2200, 2200, 2400, 2800, 3600];
+    var DUR = [1700, 1600, 1100, 1100, 1100, 1500, 2400, 2200, 2000, 3800];
     var steps = DUR.map(function (d) { return { dur: d }; });
     var acts = $$("[data-s]", ov), dims = $$("[data-from]", ov);
     function show(i, full) {
@@ -270,6 +266,143 @@
     });
     if (motion) player.load(steps, 0); else setStage(rows, 4, true);
     return { player: player };
+  }
+
+  /* =====================================================================================
+     OmniRead (Figure 3): 3-panel interactive 4x4 encoder-decoder heatmap + Orig. + Means
+     ===================================================================================== */
+  function buildOmniread(stage) {
+    var O = D.omniread;
+    var hint = "Hover, focus, or tap any cell to inspect the encoder–decoder pair score.";
+    var readout = el("p", { cls: "omx-readout", "aria-live": "polite", text: hint });
+    var panelsBox = el("div", { cls: "omx-panels" });
+
+    var symNode = function (sym) {
+      if (sym === "S_single") return el("span", null, [el("i", { text: "S" }), el("sub", { text: "single" })]);
+      if (sym === "S_fusion") return el("span", null, [el("i", { text: "S" }), el("sub", { text: "fusion" })]);
+      return el("span", null, ["OmniRead ", el("i", { text: "S" })]);
+    };
+
+    O.panels.forEach(function (P, pIdx) {
+      var hasOrig = !!P.orig;
+      var vals = [];
+      P.cells.forEach(function (r) { r.forEach(function (v) { vals.push(v); }); });
+      if (hasOrig) P.orig.forEach(function (v) { if (v !== null) vals.push(v); });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+
+      var cols = (hasOrig ? ["Orig."] : []).concat(O.short).concat(["Mean"]);
+      var headCells = [el("th", { scope: "col", cls: "omx-corner" }, [
+        el("span", { cls: "omx-enc-h", text: "Enc →" }),
+        el("span", { cls: "omx-dec-h", text: "Dec ↓" })
+      ])].concat(cols.map(function (c, ci) {
+        var isOrig = hasOrig && ci === 0, isMean = ci === cols.length - 1;
+        var full = isOrig ? "Original media" : isMean ? "Decoder mean across encoders" : O.models[ci - (hasOrig ? 1 : 0)];
+        return el("th", { scope: "col", cls: isOrig ? "is-orig" : isMean ? "is-mean" : null, title: full, text: c });
+      }));
+
+      var bodyRows = [];
+      for (var r = 0; r < 5; r++) {
+        var isMeanRow = r === 4;
+        var rName = isMeanRow ? "Mean" : O.short[r];
+        var rFull = isMeanRow ? "Encoder mean across decoders" : O.models[r];
+        var tds = [el("th", { scope: "row", cls: isMeanRow ? "is-mean" : null, title: rFull, text: rName })];
+        var best = isMeanRow ? Math.max.apply(null, P.col_means) : Math.max.apply(null, P.cells[r]);
+
+        if (hasOrig) {
+          if (isMeanRow) {
+            tds.push(el("td", { cls: "is-orig is-empty" }));
+          } else {
+            var ov = P.orig[r];
+            var oMsg = ov === null
+              ? O.models[r] + " on original media (" + P.title.slice(4) + "): N/A — lacks native audio/video inputs for the full fusion track."
+              : O.models[r] + " on original media (" + P.title.slice(4) + "): " + ov.toFixed(1) + " (only model able to ingest raw inputs across all five fusion benchmarks).";
+            var ob = el("button", { type: "button", cls: "omx-cell" + (ov === null ? " na" : " orig"), "aria-label": oMsg,
+              style: { "--k": String(pIdx * 6 + r) } },
+              ov === null ? [el("span", { cls: "omx-num", text: "N/A" })]
+                : [el("span", { cls: "omx-num", "data-v": ov.toFixed(1), text: ov.toFixed(1) })]);
+            (function (m) {
+              ["mouseenter", "focus", "click"].forEach(function (ev) { ob.addEventListener(ev, function () { readout.textContent = m; }); });
+            })(oMsg);
+            tds.push(el("td", { cls: "is-orig" }, [ob]));
+          }
+        }
+
+        for (var c = 0; c < 4; c++) {
+          var v = isMeanRow ? P.col_means[c] : P.cells[r][c];
+          var isBest = Math.abs(v - best) < 1e-6;
+          var t = (v - lo) / Math.max(hi - lo, 1e-6);
+          var dark = !isMeanRow && t > 0.58;
+          var msg = isMeanRow
+            ? "Mean score of programs encoded by " + O.models[c] + " across all four decoders (" + P.title.slice(4) + "): " + v.toFixed(1) + "."
+            : O.models[r] + " (decoder) reading programs encoded by " + O.models[c] + " (" + P.title.slice(4) + "): " + v.toFixed(1) + (isBest ? " — best encoder for this decoder." : ".");
+          var btn = el("button", { type: "button",
+            cls: "omx-cell" + (isMeanRow ? " mean" : "") + (isBest ? " best" : "") + (dark ? " dark" : ""),
+            "aria-label": msg,
+            style: isMeanRow ? { "--k": String(pIdx * 6 + r + c) }
+              : { "--h": (0.12 + 0.78 * t).toFixed(3), "--k": String(pIdx * 6 + r + c) } },
+            [el("span", { cls: "omx-num", "data-v": v.toFixed(1), text: v.toFixed(1) })]);
+          (function (m) {
+            ["mouseenter", "focus", "click"].forEach(function (ev) { btn.addEventListener(ev, function () { readout.textContent = m; }); });
+          })(msg);
+          tds.push(el("td", { cls: isMeanRow ? "is-mean" : null }, [btn]));
+        }
+
+        var mv = isMeanRow ? P.grand_mean : P.row_means[r];
+        var mMsg = isMeanRow
+          ? "Grand mean across all 16 encoder–decoder pairs (" + P.title.slice(4) + "): " + mv.toFixed(1) + "."
+          : "Mean score of " + O.models[r] + " as decoder across all four encoders (" + P.title.slice(4) + "): " + mv.toFixed(1) + ".";
+        var mBtn = el("button", { type: "button", cls: "omx-cell mean" + (isMeanRow ? " grand" : ""), "aria-label": mMsg,
+          style: { "--k": String(pIdx * 6 + r + 5) } },
+          [el("span", { cls: "omx-num", "data-v": mv.toFixed(1), text: mv.toFixed(1) })]);
+        (function (m) {
+          ["mouseenter", "focus", "click"].forEach(function (ev) { mBtn.addEventListener(ev, function () { readout.textContent = m; }); });
+        })(mMsg);
+        tds.push(el("td", { cls: "is-mean" }, [mBtn]));
+        bodyRows.push(el("tr", { cls: isMeanRow ? "omx-mean-row" : null }, tds));
+      }
+
+      var card = el("section", { cls: "omx-card" + (P.key === "overall" ? " is-overall" : ""), "aria-label": P.title }, [
+        el("h4", { cls: "omx-title" }, [P.title, " (", symNode(P.sym), ")"]),
+        el("div", { cls: "omx-twrap" }, [
+          el("table", { cls: "omx-table" }, [
+            el("thead", null, [el("tr", null, headCells)]),
+            el("tbody", null, bodyRows)
+          ])
+        ])
+      ]);
+      panelsBox.appendChild(card);
+    });
+
+    var wrap = el("div", { cls: "omx" }, [panelsBox, readout]);
+    stage.appendChild(wrap);
+    var nums = $$(".omx-num[data-v]", wrap);
+    function settle() { nums.forEach(function (n) { n.textContent = n.getAttribute("data-v"); }); }
+    function count() {
+      var t0 = Date.now();
+      (function frame() {
+        var k = Math.min(1, (Date.now() - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+        if (k >= 1) { settle(); return; }
+        nums.forEach(function (n) { n.textContent = (parseFloat(n.getAttribute("data-v")) * e).toFixed(1); });
+        setTimeout(frame, 30);
+      })();
+    }
+    var player = new Player({
+      onStep: function (i) { if (i === 1) { wrap.classList.add("on"); count(); } },
+      onEnd: function () { player.done = true; }
+    });
+    if (motion) {
+      nums.forEach(function (n) { n.textContent = "0.0"; });
+      player.load([{ dur: 250 }, { dur: 1200 }], 0);
+    } else {
+      wrap.classList.add("on", "full");
+      player.done = true;
+    }
+    return {
+      player: player, noPlay: true,
+      onState: function (p) {
+        if (p.off && !p.done) { player.done = true; wrap.classList.add("on"); settle(); }
+      }
+    };
   }
 
   /* =====================================================================================
@@ -519,6 +652,7 @@
     var build = null;
     if (kind === "overview") build = buildOverview;
     else if (kind === "modalities" && D.modalities) build = buildModalities;
+    else if (kind === "omniread" && D.omniread) build = buildOmniread;
     else if (kind === "scores" && D.scores) build = buildScores;
     else if (kind.indexOf("bench:") === 0 && D.bench && D.bench[kind.slice(6)]) {
       build = function (s, l) { return buildBench(s, l, kind.slice(6)); };

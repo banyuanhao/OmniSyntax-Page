@@ -29,7 +29,10 @@ REPO = Path(__file__).resolve().parent.parent
 FIGURES = {
     "overview": (2400, None),  # lossless: the downscaled copy would be larger than this one
     "modalities": (2400, 1200),
-    "scores": (1300, None),  # shown at most about 640 CSS px wide
+    "omniread": (2400, None),  # lossless: 87 KB at 2400w
+    "benchmarks": (2400, None),  # lossless: 91 KB at 2400w
+    "transfer": (1200, None),
+    "scores": (1300, None),  # legacy 3x3 fusion matrix
     "bench_icq": (2400, 1200),
     "bench_av50": (2400, 1200),
     "bench_mmqa": (2400, 1200),
@@ -39,7 +42,7 @@ FIGURES = {
     "bench_mmsi": (2400, 1200),
 }
 WEBP_QUALITY = 88
-LOSSLESS = {"overview", "scores"}  # flat diagrams: lossless WebP keeps text crisp
+LOSSLESS = {"overview", "omniread", "benchmarks", "transfer", "scores"}  # flat diagrams: lossless WebP keeps text crisp
 
 
 def render(paper: Path, work: Path) -> None:

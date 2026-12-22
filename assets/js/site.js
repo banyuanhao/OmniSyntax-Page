@@ -399,16 +399,15 @@
     return pre;
   }
 
-  // Media are shown at full resolution: each image is the original file, displayed no wider than its own size.
+  // Media items are packed compactly; clicking any image still opens the full-resolution file via zoom.js.
   function mediaNode(m) {
-    var fig = el("figure", { cls: m.t === "video" || m.t === "audio" || m.t === "table" || m.t === "pre" ? "wide" : "" });
+    var isWide = m.t === "table" || m.t === "pre";
+    var fig = el("figure", { cls: isWide ? "wide" : ("m-" + m.t) });
     if (m.t === "img") {
       var im = el("img", { src: m.src, width: m.w, height: m.h, loading: "lazy", decoding: "async", alt: m.cap || "example image" });
-      if (m.w) im.style.maxWidth = m.w + "px";
       fig.appendChild(el("a", { href: m.src }, [im]));
     } else if (m.t === "video") {
       var v = el("video", { src: m.src, poster: m.poster, width: m.w, height: m.h, controls: true, preload: "none", playsinline: true, "aria-label": m.cap || "example video" });
-      if (m.w) v.style.maxWidth = Math.round(m.w * 1.5) + "px";
       if (mediaIO) mediaIO.observe(v);
       fig.appendChild(v);
     } else if (m.t === "audio") {
@@ -426,11 +425,29 @@
     return fig;
   }
 
-  // One, two or three columns, by how many images a group has; video, audio, tables and text take a full row.
-  function mediaGrid(list) {
-    var imgs = list.filter(function (m) { return m.t === "img"; }).length;
-    var cols = Math.max(1, Math.min(imgs, 3));
-    return el("div", { cls: "ex-media c" + cols }, list.map(mediaNode));
+  // Compact media packing: pair query image beside video/audio (AVI), stack spectrogram/video+audio tightly (AV, Audio),
+  // and use 4- or 5-column thumbnail strips for multi-image sets (I3D, ScanQA, IT, IR) instead of one giant item per row.
+  function mediaGrid(list, comp) {
+    var imgs = list.filter(function (m) { return m.t === "img"; });
+    var avs = list.filter(function (m) { return m.t === "video" || m.t === "audio"; });
+    var hasVid = list.some(function (m) { return m.t === "video"; });
+    var rest = list.filter(function (m) { return m.t !== "img" && m.t !== "video" && m.t !== "audio"; });
+    if (imgs.length === 1 && hasVid && !rest.length) {
+      return el("div", { cls: "ex-media pair-iv" }, [
+        mediaNode(imgs[0]),
+        el("div", { cls: "ex-av-stack" }, avs.map(mediaNode))
+      ]);
+    }
+    if (imgs.length <= 1 && avs.length >= 1 && !hasVid && !rest.length) {
+      return el("div", { cls: "ex-media av-only" }, list.map(mediaNode));
+    }
+    if (imgs.length === 0 && avs.length >= 1 && !rest.length) {
+      return el("div", { cls: "ex-media av-only" }, avs.map(mediaNode));
+    }
+    var n = imgs.length;
+    var cols = n <= 1 ? 1 : n === 2 ? 2 : n === 3 ? 3 : (n === 5 && comp === "ir") ? 5 : 4;
+    var cls = "ex-media c" + cols + (n >= 6 ? " dense" : "");
+    return el("div", { cls: cls }, list.map(mediaNode));
   }
 
   function pauseIn(node) {
@@ -451,11 +468,11 @@
   }
 
   function answersTable(ans) {
-    var head = el("tr", null, [el("th", { scope: "col", text: "Solver ↓ / input →" })].concat(ans.cols.map(function (c) { return el("th", { scope: "col", text: c }); })));
+    var head = el("tr", null, [el("th", { scope: "col", text: "Decoder ↓ / input →" })].concat(ans.cols.map(function (c) { return el("th", { scope: "col", text: c }); })));
     var body = ans.rows.map(function (r) {
       return el("tr", null, [el("th", { scope: "row", text: r.solver })].concat(r.cells.map(function (c) {
         if (c.ok === null || c.ok === undefined) {
-          return el("td", { cls: "na", text: c.a === "N/A" ? "N/A (cannot take the audio)" : "—" });
+          return el("td", { cls: "na", text: c.a === "N/A" ? "N/A (no raw audio)" : "—" });
         }
         return el("td", { cls: c.ok ? "ok" : "bad" }, [
           el("span", { cls: "mk", "aria-label": c.ok ? "correct" : "wrong", text: c.ok ? "✓" : "✗" }),
@@ -547,13 +564,13 @@
     st.count.textContent = "Example " + (i + 1) + " of " + items.length;
     st.dots.forEach(function (d, k) { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
 
-    var tagCls = /^Code right/.test(ex.tag) ? "chip win" : /^Original right/.test(ex.tag) ? "chip loss" : "chip";
+    var tagCls = /^(Code right|Non-audio decoders right)/.test(ex.tag) ? "chip win" : /^(Original right|Challenging)/.test(ex.tag) ? "chip loss" : "chip";
     var head = el("div", { cls: "ex-head" }, [
       el("h3", { text: ex.label ? ex.label.charAt(0).toUpperCase() + ex.label.slice(1) : "Example " + (i + 1) }),
       ex.paper ? el("span", { cls: "chip paper", text: "From the paper" }) : null,
       ex.tag ? el("span", { cls: tagCls, text: ex.tag }) : null,
-      ex.solver ? el("span", { cls: "ex-pair" }, ["Solver ", el("b", { text: ex.solver }), " · code by ", el("b", { text: ex.recon })])
-        : el("span", { cls: "ex-pair", text: "All three reconstructors and solvers" })
+      ex.solver ? el("span", { cls: "ex-pair" }, ["Decoder ", el("b", { text: ex.solver }), " · code by ", el("b", { text: ex.recon })])
+        : el("span", { cls: "ex-pair", text: "All evaluated encoders and decoders" })
     ]);
 
     var q = el("div", { cls: "ex-q" });
@@ -572,49 +589,60 @@
 
     var s3 = ex.view3d && hasWebGL() ? scene3dCard(ex.view3d) : null;
     if ((ex.orig && ex.orig.length) || reps.length) {
-      var origNode = ex.orig.length ? mediaGrid(ex.orig) : el("p", { cls: "ex-note", text: "Not included in this export." });
-      card.appendChild(el("section", { cls: "ex-sec" }, [
-        el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })]), origNode]));
-      var repSec = el("section", { cls: "ex-sec rep" }, [el("h4", null, ["Program replay", el("span", { cls: "in", text: "rendered from code" })]),
-        el("p", { cls: "ex-note", text: "Rendered from the program without the source. Solvers read the code, not this render." })]);
+      var origImgs = (ex.orig || []).filter(function (m) { return m.t === "img"; }).length;
+      var stackCompare = comp === "ir" && origImgs >= 5;
+      var origNode = ex.orig && ex.orig.length ? mediaGrid(ex.orig, comp) : el("p", { cls: "ex-note", text: "Not included in this export." });
+      var origSec = el("section", { cls: "ex-sec ex-pane" }, [
+        el("h4", null, ["Original input", el("span", { cls: "in", text: "media" })]),
+        origNode
+      ]);
+      var repSec = el("section", { cls: "ex-sec ex-pane rep" }, [
+        el("h4", null, ["Program replay", el("span", { cls: "in", text: "rendered from code" })])
+      ]);
       var repSlot = el("div", { cls: "ex-slot-rep" });
-      var repFlat = el("div");
+      var repFlat = el("div", { cls: "ex-rep-flat" });
       var meshSlot = s3 && reps.some(function (r) { return r.glb; }) ? slot3d("Interactive Blender replay",
-        "Blender replay, interactive: the mesh the replayed scene program builds, in its material colors with simple " +
-        "shading.") : null;
-      repSlot.appendChild(repFlat);
+        "Interactive Blender replay mesh (decoders read the program text, not this render).") : null;
       if (meshSlot) repSlot.appendChild(meshSlot.node);
+      repSlot.appendChild(repFlat);
+
+      var toolbar = null;
       if (reps.length) {
         var codeSlot = el("div", { cls: "ex-code" });
         var showRep = function (k) {
           pauseIn(repSlot);
           if (meshSlot) {
             var flat = reps[k].media.filter(notV3d);
-            repFlat.replaceChildren.apply(repFlat, flat.length ? [mediaGrid(flat)] : []);
+            repFlat.replaceChildren.apply(repFlat, flat.length ? [mediaGrid(flat, comp)] : []);
             meshSlot.setStill(reps[k].media.filter(isV3d));
             s3.show(meshSlot, reps[k].glb ? { kind: "mesh", url: reps[k].glb } : null);
-          } else repFlat.replaceChildren(mediaGrid(reps[k].media));
+          } else repFlat.replaceChildren(mediaGrid(reps[k].media, comp));
           var c = codeBy[reps[k].by];
           var nodes = [];
           if (c) c.files.forEach(function (f) {
             nodes.push(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
             nodes.push(codeBlock(f.text));
           });
-          else nodes.push(el("p", { cls: "ex-note", text: "No program excerpt included for this reconstructor." }));
+          else nodes.push(el("p", { cls: "ex-note", text: "No program excerpt included for this encoder." }));
           codeSlot.replaceChildren.apply(codeSlot, nodes);
           codeHead.textContent = "Program excerpt · by " + reps[k].by;
         };
         var codeHead = el("summary", { text: "Program excerpt" });
-        if (reps.length > 1) repSec.appendChild(switcher("Program by", reps.map(function (r) { return r.by; }), showRep, start));
-        else repSec.appendChild(el("p", { cls: "ex-by-one", text: "Program by " + reps[0].by }));
+        var swNode = reps.length > 1
+          ? switcher("Program by", reps.map(function (r) { return r.by; }), showRep, start)
+          : el("p", { cls: "ex-by-one", text: "Program by " + reps[0].by });
+        toolbar = el("div", { cls: "ex-toolbar" }, [
+          swNode,
+          el("span", { cls: "ex-toolbar-note", text: "Decoders read program text only; replays are shown for visual check." })
+        ]);
         repSec.appendChild(repSlot);
-        card.appendChild(repSec);
         showRep(start);
         var codeWrap = el("details", { cls: "ex-code-wrap", open: true }, [codeHead, codeSlot]);
       } else {
         repSec.appendChild(el("p", { cls: "ex-note", text: "No replay render included in this export." }));
-        card.appendChild(repSec);
       }
+      if (toolbar) card.appendChild(toolbar);
+      card.appendChild(el("div", { cls: "ex-compare" + (stackCompare ? " stacked" : "") }, [origSec, repSec]));
     }
 
     if (ex.episodes && ex.episodes.length) {
@@ -695,7 +723,7 @@
     var next = el("button", { type: "button", cls: "nav-btn", "aria-label": "Next example", text: "Next →" });
     st.count = el("span", { cls: "ex-count", "aria-live": "polite" });
     st.dots = items.map(function (ex, k) {
-      var kind = /^Code right/.test(ex.tag) ? "win" : /^Original right/.test(ex.tag) ? "loss" : "";
+      var kind = /^(Code right|Non-audio decoders right)/.test(ex.tag) ? "win" : /^(Original right|Challenging)/.test(ex.tag) ? "loss" : "";
       var b = el("button", { type: "button", cls: kind, "aria-label": "Example " + (k + 1) + (ex.tag ? ": " + ex.tag : ""), title: ex.tag || "", text: String(k + 1) });
       b.addEventListener("click", function () { go(k, k < st.i ? -1 : 1); });
       return b;

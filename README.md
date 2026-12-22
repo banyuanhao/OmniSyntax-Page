@@ -1,7 +1,7 @@
 # OmniSyntax project page
 
 Static project page for the paper **OmniSyntax: Code as a Unified Multimodal Representation for Agents**.
-Plain HTML, CSS and JavaScript with no build step, ready for GitHub Pages (`.nojekyll` is included).
+Plain HTML, CSS, and JavaScript with no build step, ready for GitHub Pages with `.nojekyll` included.
 
 ## Preview locally
 
@@ -12,121 +12,70 @@ python3 -m http.server 8000
 
 Opening `index.html` directly from disk also works.
 
+## Page structure
+
+The page mirrors the finalized 14-benchmark, 4-model paper across GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both encoder and decoder roles:
+
+- **Overview & Key Results**: two core contributions (`OmniSyntax` and `OmniRead`) and four headline findings across all 16 encoder–decoder pairs.
+- **Abstract & Method**: encoder–decoder formulation contrasting standard MLLM latent features with plain-text code, the three core properties of code (Inspectable, Unified, Universal), the animated 5-stage hourglass pipeline (`overview.webp`), the five modality instantiations table, and the animated multi-modality reconstruction figure (`modalities.webp`).
+- **Benchmark (`OmniRead`)**: two equally weighted tracks totaling 14 benchmarks and 1,174 evaluation instances:
+  - *Single Modality* (9 benchmarks, 850 items): `I` (`GQA`, `TextVQA`, `MMBench`), `T` (`WTQ`, `TabFact`, `HiTab`), `3D` (`ScanQA`), `A` (`MMAU`), and `V` (`MVBench`).
+  - *Modality Fusion* (5 benchmarks, 324 items): `A+V+I` (`ICQ-Highlight`), `A+V` (`JointAVBench`), `I+T` (`MultiModalQA`), `I+3D` (`MSQA`), and `I+R` (`Ditto-Bench`).
+- **Results**: interactive 3-panel 4×4 encoder–decoder heatmap (`omniread.webp`), per-benchmark grouped bar charts across all 14 tasks (`benchmarks.webp`), zero-shot cross-decoder transfer plot (`transfer.webp`), and tabbed full numerical tables for both Modality Fusion and Single Modality.
+- **Ablations**: four controlled studies with GPT-6-Astra as decoder covering cumulative audio analyses, reading code versus viewing rendered replays, multi-view to 3D modality transfer on `MMSI-Bench`, and closed-loop robot control with simulator oracle geometry.
+- **Qualitative Examples**: two-track 10-tab viewer (`img`, `tbl`, `scan`, `aud`, `vid` for Single Modality and `avi`, `av`, `it`, `i3d`, `ir` for Modality Fusion) showing side-by-side original inputs, source-free replays, all four decoders' answers, and expandable code excerpts.
+
 ## Layout
 
 ```
-index.html                 the page
-assets/css/style.css       styles
-assets/js/site.js          hero showcase, scroll reveal, count-up, tabs, example viewer, BibTeX copy
-assets/js/figures.js       animated versions of the paper's figures
-assets/js/zoom.js          click/tap-to-zoom viewer for figures, figure panels and example images
-assets/js/scene3d.js       draggable WebGL view of the I3D Blender replays (loaded on first use)
-assets/favicon.svg         icon
-assets/img/*.webp          figures rendered from the paper PDFs (static fallbacks)
-assets/figs/               data and images for the animated figures (generated, see below)
-assets/figclips/           playable clips of the same items as the benchmark figures
-assets/examples/data/      qualitative examples, one data file per task, loaded when its tab first opens
-assets/examples/<task>/    example media (webp, mp4, m4a)
-assets/examples/i3d3d/     I3D 3D views: replay meshes (.glb), see below
-scripts/render_figures.py  re-renders assets/img from the paper's figure PDFs
-scripts/extract_figures.py extracts the animated figures' data from the same PDFs
-scripts/build_i3d3d.py     builds assets/examples/i3d3d and links it into the I3D example data
+index.html                        the page
+assets/css/style.css              styles
+assets/js/site.js                 hero showcase, scroll reveal, count-up, tabs, example viewer, BibTeX copy
+assets/js/figures.js              animated versions of the paper's figures
+assets/js/zoom.js                 click/tap-to-zoom viewer for figures, figure panels, and example images
+assets/js/scene3d.js              draggable WebGL view of 3D Blender replays (loaded on first use)
+assets/favicon.svg                icon
+assets/img/*.webp                 figures rendered from the paper PDFs (static fallbacks)
+assets/figs/                      data and images for the animated figures (generated, see below)
+assets/figclips/                  playable clips of the items shown in the benchmark figures
+assets/examples/data/             qualitative examples, one JS data file per tab, loaded on demand
+assets/examples/<comp>/           example media (webp, mp4, m4a)
+assets/examples/i3d3d/            MSQA (I+3D) interactive 3D replay meshes (.glb)
+assets/examples/scan3d/           ScanQA (3D) interactive 3D replay meshes (.glb)
+scripts/render_figures.py         re-renders assets/img from the paper's figure PDFs
+scripts/extract_figures.py        extracts the animated figures' data from the paper's figure PDFs
+scripts/build_i3d3d.py            builds assets/examples/i3d3d and links GLB meshes into i3d.js
+scripts/build_single_examples.py  exports curated Single-Modality examples (img, tbl, scan, aud, vid)
 ```
 
-Fonts come from Google Fonts (Space Grotesk for headings, Inter for text, JetBrains Mono for code) with system
-fallbacks. Everything else is local.
+Inter is loaded from Google Fonts with system sans-serif and monospace fallbacks. Everything else is local.
 
-## Motion
+## Interactive components and motion
 
-- The hero cycles through five real examples: the original input, its program typed out line by line, and the
-  source-free replay. Data for the scenes is the JSON block at the end of `index.html` (`#showcase-data`).
-- The paper's large figures are rebuilt as animated components (`assets/js/figures.js`):
-  - the method overview, panels (a) to (g) in HTML, stepped through in order with a running caption;
-  - the modality figure, row by row: source, program typed out, then the replay;
-  - the score heatmap, whose numbers count up and whose cells read out their value on hover, focus or tap;
-  - the AVI, AV, IT, I3D, IR and MMSI-Bench example figures, each stepping through question, original input,
-    program, replay and answers, one example after another, with chips to jump to any step or example.
+- **Hero showcase**: cycles through five real examples showing the original input, its code typed line by line, and the source-free replay, driven by `#showcase-data` at the bottom of `index.html`.
+- **Animated figures** (`assets/js/figures.js`):
+  - the 5-stage hourglass method overview stepped through with a running caption;
+  - the modality figure stepped from source observation to typed code excerpt to source-free replay;
+  - the 3-panel 4×4 OmniRead score matrix (`S_single`, `S_fusion`, and overall `S`), whose cells count up and report exact pair scores on hover, focus, or tap.
+  Each animated figure retains its static `.webp` fallback for no-JS readers, reduced-motion preferences, and the "Static figure" toggle.
+- **Zoom viewer** (`assets/js/zoom.js`): figures and example images open at full resolution on click or tap, with keyboard focus management and Esc, backdrop click, or swipe-down dismissal.
+- **Interactive 3D views** (`assets/js/scene3d.js`): `ScanQA` (`scan`) and `MSQA` (`i3d`) examples render each encoder's source-free Blender replay mesh (`.glb`) in an orbitable WebGL viewport while keeping the original ScanNet scan strictly as four fixed orthographic projection images with zero raw scan redistribution. Fixed replay projections remain in the data as automatic fallbacks when WebGL or `fetch` is unavailable.
+- **Reduced motion**: all animations pause off-screen, respect `prefers-reduced-motion: reduce`, and expose explicit pause controls where continuous motion runs.
 
-  Each keeps its static image: shown without JavaScript, by default under reduced motion, and behind the
-  "Static figure" button. The animations run only while on screen and pause on request; manual navigation
-  pauses them.
-- The four findings count up; sections fade in as they enter the viewport.
-- Figures, animated-figure panels and example images open at full resolution in a zoom viewer
-  (`assets/js/zoom.js`) on click or tap: "Zoom in" for a closer look, and Esc, the close button, a click on the
-  backdrop or a downward swipe to close; keyboard focus stays in the viewer and returns to the image afterwards.
-  The links still lead to the image file without JavaScript or with a modified click. Static figures and
-  animated-figure panels also come as a smaller variant (`-800w`, or `-1200w` for the static figures) listed in
-  `srcset`; example images are always the full-resolution file.
-- Examples: one viewer per task with ten items (`assets/examples/data/<comp>.js`). The items of the paper's
-  benchmark figures come first (converted from `assets/figs/figs.js`), then code-right / original-wrong items, a
-  mixed case and failures. Media are shown large, at most at their own size; a "Program by" switch picks the
-  reconstructor whose replay and program excerpt are shown, and robot items switch between episode recordings.
-- I3D examples show the Blender replay as a draggable WebGL view (`assets/js/scene3d.js`) instead of four fixed
-  projections: the mesh that the selected reconstructor's replayed scene program builds. The original scan is
-  shown only as its four fixed projection images; no scan data is published. The orbit camera starts at the
-  fixed isometric view and is kept when "Program by" changes; drag to orbit,
-  pinch or scroll to zoom (the wheel zooms once the view has been clicked, so page scrolling is never captured),
-  arrow keys and +/- from the keyboard, and Reset. Nothing moves on its own. Files load when the view comes near
-  the viewport, and the WebGL context is released when another example is shown. The fixed replay projections
-  stay in the data (`v3d: true`) and come back when WebGL, the script or a file is unavailable (also when the
-  page is opened from disk, where `fetch` cannot read local files).
-- All motion is skipped when the reader's system asks for reduced motion: the hero then shows a complete static
-  scene and nothing is hidden. The hero has a pause button, stops when scrolled out of view or when the tab is
-  hidden, and example videos pause when they leave the viewport.
+## Content sources and scripts
 
-## Placeholders to fill in later
-
-- **Links**: arXiv and PDF point to arXiv:2612.15424; the Code button is a disabled "coming soon" button.
-- **BibTeX**: the arXiv entry; update it if the paper gets a venue.
-
-## Content sources
-
-- Text, numbers, tables and figures come from the main paper. The pairwise results table was copied cell by
-  cell from the paper's LaTeX table.
-- The qualitative examples (`assets/examples/`) were exported from the paper's supplementary example pages and
-  from the benchmark results behind them: items where code is right and the original is wrong come first, then
-  other cases, then failures. Only the paper's three models appear. Media files are web encodings with
-  container metadata stripped; video posters are frames taken from each clip.
-- The I3D 3D views (`assets/examples/i3d3d/`) come from the same benchmark runs. Each item was matched to its
-  MSQA question by the exact situation and question text. Each item's `view3d` field records the scan's bounds
-  and the default camera (taken from the fixed isometric projection); no scan data is stored. `rep-<id>-<model>.glb` are the GLB
-  files Blender exported when each reconstructor's final scene program was replayed without the source, copied
-  unchanged; the GPT-6-Astra files come from a fresh source-free replay of its saved programs with the same
-  decoder (its scene inspection matches the recorded replay). `scripts/build_i3d3d.py` rebuilds all of it.
-- The animated figures show the same items, text, numbers and images as the paper's figures: everything in
-  `assets/figs/` is read from the figure PDFs by `scripts/extract_figures.py`. The clips in `assets/figclips/`
-  are web encodings of the same items.
-
-## Re-rendering the figures
-
-`scripts/render_figures.py` reads `figures/*.pdf` from the paper's LaTeX source directory (read only) and writes
-`assets/img/*.webp` at 2400 px wide (twice the widest display width; the score heatmap at 1300 px), plus a
-1200 px variant `<name>-1200w.webp` for `srcset`. It needs PyMuPDF for rendering and Pillow for WebP encoding:
-
-```bash
-python3 scripts/render_figures.py --paper PATH/TO/PAPER_SOURCE
-```
-
-If the two libraries live in different Python environments, run the stages separately:
-
-```bash
-python3 scripts/render_figures.py --paper PATH/TO/PAPER_SOURCE --stage render   # needs PyMuPDF
-python3 scripts/render_figures.py --stage encode                                # needs Pillow
-```
-
-Intermediate PNGs go to `.cache/figures/`, which is git-ignored.
-
-The animated figures' data is extracted from the same PDFs: text spans with their positions and the embedded
-images, parsed by one small layout parser per figure. Again two stages:
-
-```bash
-python3 scripts/extract_figures.py --paper PATH/TO/PAPER_SOURCE --stage extract   # needs PyMuPDF
-python3 scripts/extract_figures.py --stage build                                  # needs Pillow
-```
-
-The build replaces `assets/figs/` (WebP images and `figs.js`); the dumps go to `.cache/figdata/`.
-
-The images embedded in the figure PDFs are small. For sharper panels, put full-resolution exports of the same
-panels, with the same framing, in `.cache/figs_hd/<figure>/<name>.webp` (or pass `--hd-dir`): the build uses
-them instead of the PDF pixels and adds an 800 px variant for on-page display. Panels without such a file keep
-the PDF pixels.
+- All numbers, captions, and tables match the finalized paper, including the full Modality Fusion table (`Table 7`) and Single Modality table (`Table 6`) in the tabbed numerical results section.
+- **Re-rendering static figures**:
+  ```bash
+  python3 scripts/render_figures.py --paper PATH/TO/PAPER_SOURCE
+  ```
+  Rasterizes `figures/*.pdf` via PyMuPDF to `.cache/figures/` (`--stage render`) and encodes crisp WebP assets into `assets/img/` via Pillow (`--stage encode`).
+- **Extracting animated figure data**:
+  ```bash
+  python3 scripts/extract_figures.py --paper PATH/TO/PAPER_SOURCE --stage extract
+  python3 scripts/extract_figures.py --stage build
+  ```
+  Rebuilds `assets/figs/figs.js` and panel WebP assets from the figure PDFs (using `.cache/figs_hd/` panels when present).
+- **Building qualitative examples**:
+  - `scripts/build_single_examples.py` exports curated single-modality examples from finished OmniRead runs into `assets/examples/data/{img,tbl,scan,aud,vid}.js` and `assets/examples/{img,tbl,scan,scan3d,aud,vid}/` with zero model calls, covering all nine single-modality benchmarks across all four encoders and four decoders.
+  - `scripts/build_i3d3d.py` exports source-free Blender replay `.glb` meshes for `MSQA` into `assets/examples/i3d3d/` and links camera bounds into `assets/examples/data/i3d.js`.

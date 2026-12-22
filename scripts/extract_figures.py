@@ -33,7 +33,7 @@ import shutil
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-FIGS = ["modalities", "scores", "bench_icq", "bench_av50", "bench_mmqa", "bench_mmqa_2", "bench_msqa",
+FIGS = ["modalities", "omniread", "scores", "bench_icq", "bench_av50", "bench_mmqa", "bench_mmqa_2", "bench_msqa",
         "bench_ditto", "bench_mmsi"]
 WEBP_QUALITY = 90  # PDF pixels are small; keep them close to lossless
 HD_QUALITY = 88
@@ -251,6 +251,40 @@ def header_bits(spans):
 
 
 # ---------------------------------------------------------------------------------------------- per-figure parsers
+def parse_omniread(work: Path):
+    """Parse Figure 3 (omniread.pdf): three 4x4 encoder-decoder panels with marginal means and fusion Orig."""
+    sp = json.loads((work / "omniread" / "content.json").read_text())["spans"]
+    nums = [s for s in sp if re.fullmatch(r"\d+\.\d|N/A", s["t"].strip())]
+    panels = []
+    specs = [
+        ("single", "(a) Single Modality", "S_single", 40, 182, False),
+        ("fusion", "(b) Modality Fusion", "S_fusion", 183, 351, True),
+        ("overall", "(c) Overall Score", "OmniRead S", 352, 500, False),
+    ]
+    models = ["GPT-6-Astra", "Claude Fable 5.2", "Claude Opus 5.5", "Gemini 4 Argon"]
+    short = ["Astra", "Fable", "Opus", "Argon"]
+    for key, title, sym, x0, x1, has_orig in specs:
+        ps = [s for s in nums if x0 <= (s["x"] + s["x1"]) / 2 < x1]
+        lns = lines_of(ps, tol=3.0)
+        assert len(lns) == 5, (key, len(lns))
+        rows = [[None if s["t"].strip() == "N/A" else float(s["t"].strip()) for s in ln["spans"]] for ln in lns]
+        if has_orig:
+            assert all(len(rows[r]) == 6 for r in range(4)) and len(rows[4]) == 5, rows
+            orig = [rows[r][0] for r in range(4)]
+            cells = [rows[r][1:5] for r in range(4)]
+            row_means = [rows[r][5] for r in range(4)]
+        else:
+            assert all(len(r) == 5 for r in rows), rows
+            orig = None
+            cells = [rows[r][:4] for r in range(4)]
+            row_means = [rows[r][4] for r in range(4)]
+        col_means = rows[4][:4]
+        grand_mean = rows[4][4]
+        panels.append(dict(key=key, title=title, sym=sym, orig=orig, cells=cells,
+                           row_means=row_means, col_means=col_means, grand_mean=grand_mean))
+    return dict(models=models, short=short, panels=panels)
+
+
 def parse_scores(work: Path):
     sp = json.loads((work / "scores" / "content.json").read_text())["spans"]
     nums = [s for s in sp if re.fullmatch(r"\d+\.\d|N/A", s["t"].strip())]
@@ -563,7 +597,7 @@ def build(work: Path, out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    data = dict(scores=parse_scores(work), modalities=parse_modalities(work, out),
+    data = dict(omniread=parse_omniread(work), scores=parse_scores(work), modalities=parse_modalities(work, out),
                 bench=dict(avi=parse_icq(work, out), av=parse_av50(work, out), it=parse_mmqa(work, out),
                            i3d=parse_msqa(work, out), ir=parse_ditto(work, out)))
     add_clips(data["bench"], out)
