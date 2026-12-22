@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261222m">
+<link rel="stylesheet" href="assets/css/style.css?v=20261222n">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp" imagesrcset="assets/examples/avi/avi-021-800w.webp 800w, assets/examples/avi/avi-021.webp 1024w" imagesizes="(max-width: 720px) 90vw, 400px">
 <script defer src="assets/js/site.js?v=20261222i"></script>
 <script defer src="assets/figs/figs.js?v=20261222h"></script>
@@ -124,10 +124,10 @@
       </div>
     </div>
     <ol class="takeaways">
-      <li class="takeaway"><span class="contrib-n">01</span><span><strong>OmniSyntax unlocks perception without a native modality encoder</strong>, enabling language models to reason over modalities such as audio and video that they cannot ingest directly.</span></li>
-      <li class="takeaway"><span class="contrib-n">02</span><span><strong>A composable code representation improves cross-modal fusion</strong>, letting decoders combine spatial, temporal, and acoustic evidence across modalities within a single textual context for question answering and closed-loop robot control.</span></li>
-      <li class="takeaway"><span class="contrib-n">03</span><span><strong>Code serves as a universal representation across decoders</strong>, transferring directly across models so any decoder can read code written by another encoder without training or adaptation.</span></li>
-      <li class="takeaway"><span class="contrib-n">04</span><span><strong>Encoding and decoding capabilities do not necessarily align</strong>, as models perform similarly when reading code yet diverge sharply when encoding observations, with the strongest decoder producing the weakest code.</span></li>
+      <li class="takeaway"><span class="contrib-n">01</span><span><strong>OmniSyntax unlocks perception without a native modality encoder</strong>, letting models reason over audio and video via code.</span></li>
+      <li class="takeaway"><span class="contrib-n">02</span><span><strong>A composable code representation improves cross-modal fusion</strong> by combining heterogeneous inputs in one text context.</span></li>
+      <li class="takeaway"><span class="contrib-n">03</span><span><strong>Code serves as a universal representation across decoders</strong>, transferring zero-shot across models without adaptation.</span></li>
+      <li class="takeaway"><span class="contrib-n">04</span><span><strong>Encoding and decoding capabilities do not necessarily align</strong>: models read code similarly yet diverge sharply as encoders.</span></li>
     </ol>
   </div>
 </section>
@@ -140,21 +140,6 @@
         <h2 id="method-title">Method</h2>
       </div>
       <p>A coding-agent encoder reconstructs each observation as code using execution feedback and verifies it via source-free replay, without seeing the downstream task. Any language-model decoder then reads the resulting code as plain text to answer questions, localize moments, or control a robot.</p>
-    </div>
-
-    <div class="props-grid">
-      <div class="prop-card">
-        <span class="prop-k">01 &middot; Inspectable</span>
-        <p>Explicit parameters expose poses, layouts, and timings directly in plain text.</p>
-      </div>
-      <div class="prop-card">
-        <span class="prop-k">02 &middot; Composable</span>
-        <p>Code combines multiple modalities and observations in a single text context.</p>
-      </div>
-      <div class="prop-card">
-        <span class="prop-k">03 &middot; Universal</span>
-        <p>Code transfers zero-shot across models without adaptation or native encoders.</p>
-      </div>
     </div>
 
     <figure class="figure mods-figure" data-anim="modalities">

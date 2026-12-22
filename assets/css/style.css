@@ -918,7 +918,7 @@ html.lb-open { overflow: hidden; }
    ===================================================================================== */
 .props-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 24px; }
 .prop-card { padding: 13px 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
-.mods-figure { margin-top: 24px; }
+.mods-figure { margin-top: 0; }
 .prop-card .prop-k { display: inline-block; margin-bottom: 7px; padding: 2px 8px; border-radius: 3px; background: var(--accent-tint); color: var(--accent-dark); font: 600 11.5px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .prop-card p { margin: 0; color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.48; }
 
@@ -1003,12 +1003,13 @@ html.lb-open { overflow: hidden; }
 .omx.full .omx-cell { transition: none; }
 .omx-readout { min-height: 2.4em; margin: 12px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--paper-2); color: var(--ink-2); font-size: 13px; line-height: 1.45; }
 
-/* Four plain-sentence findings before Abstract */
+/* Four single-line findings */
 #findings .section-head { margin-bottom: 16px; }
-.takeaways { display: grid; gap: 10px; max-width: 960px; margin: 0; padding: 0; list-style: none; }
-.takeaway { display: grid; grid-template-columns: 2.3em minmax(0, 1fr); align-items: baseline; color: #222; font: 400 16.5px/1.62 var(--sans); }
+.takeaways { display: grid; gap: 9px; max-width: none; margin: 0; padding: 0; list-style: none; }
+.takeaway { display: grid; grid-template-columns: 2.3em minmax(0, 1fr); align-items: baseline; color: #222; font: 400 15.5px/1.55 var(--sans); }
 .takeaway .contrib-n { margin-right: 0; }
 .takeaway strong { color: var(--ink); font-weight: 650; }
+@media (min-width: 960px) { .takeaway { font-size: min(15.5px, 1.28vw); white-space: nowrap; } }
 
 /* Results layout: Figure 3 + Figure 4 full-width, Figure 5 beside the four findings */
 .results-stack { display: grid; gap: 28px; margin-bottom: 32px; }
