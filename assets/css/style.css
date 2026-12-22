@@ -967,7 +967,7 @@ html.lb-open { overflow: hidden; }
 .task .b-list span { color: var(--muted); font-size: 12px; text-align: right; }
 
 /* Interactive 3-panel OmniRead Figure 3 (.omx) */
-.omx-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.omx-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .omx-card { padding: 12px 12px 10px; border: 1px solid #d8e1ea; border-radius: 8px; background: #fbfcfd; }
 .omx-card.is-overall { border-color: #9ec3e2; background: #f5f9fd; }
 .omx-title { margin: 0 0 8px; padding-bottom: 7px; border-bottom: 1px solid #dce5ee; color: #16202a; font: 700 13.5px/1.3 var(--sans); text-align: center; }

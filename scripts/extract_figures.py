@@ -270,7 +270,7 @@ def parse_omniread(work: Path):
         rows = [[None if s["t"].strip() == "N/A" else float(s["t"].strip()) for s in ln["spans"]] for ln in lns]
         if has_orig:
             assert all(len(rows[r]) == 6 for r in range(4)) and len(rows[4]) == 5, rows
-            orig = [rows[r][0] for r in range(4)]
+            orig = None
             cells = [rows[r][1:5] for r in range(4)]
             row_means = [rows[r][5] for r in range(4)]
         else:

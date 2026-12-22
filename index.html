@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261222g">
+<link rel="stylesheet" href="assets/css/style.css?v=20261222h">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp" imagesrcset="assets/examples/avi/avi-021-800w.webp 800w, assets/examples/avi/avi-021.webp 1024w" imagesizes="(max-width: 720px) 90vw, 400px">
 <script defer src="assets/js/site.js?v=20261222b"></script>
-<script defer src="assets/figs/figs.js?v=20261222b"></script>
+<script defer src="assets/figs/figs.js?v=20261222h"></script>
 <script defer src="assets/js/figures.js?v=20261222c"></script>
 <script defer src="assets/js/zoom.js?v=20261222b"></script>
 </head>
@@ -229,13 +229,12 @@
         <p class="eyebrow">Experiments</p>
         <h2 id="results-title">Results</h2>
       </div>
-      <p>We evaluate GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both roles at medium reasoning effort, yielding 16 encoder&ndash;decoder pairs. Each final submission is replayed in a fresh sandbox without the observation, and failed replays count as missing. Across all pairs, overall OmniRead scores average 61.7 and peak at 67.8 when Argon reads Fable&rsquo;s code, reaching 79.7 on single modality and 55.8 on modality fusion. Among the four models, only Argon natively accepts the raw inputs of all five fusion benchmarks, scoring 50.2 on the original media.</p>
+      <p>We evaluate GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both roles at medium reasoning effort, yielding 16 encoder&ndash;decoder pairs. Across all pairs, overall OmniRead scores average 61.7 and peak at 67.8 when Argon reads Fable&rsquo;s code, reaching 79.7 on single modality and 55.8 on modality fusion.</p>
     </div>
 
     <div class="results-stack">
       <figure class="figure figure-card" data-anim="omniread">
-        <a href="assets/img/omniread.webp"><img src="assets/img/omniread.webp" width="2400" height="541" loading="lazy" decoding="async" alt="Three side-by-side 4x4 encoder-decoder score matrices on OmniRead: (a) Single modality S_single, (b) Modality fusion S_fusion including Argon's 50.2 original-media baseline, and (c) Overall OmniRead S, where Fable encoder paired with Argon decoder reaches 67.8."></a>
-        <figcaption><b>OmniRead scores across all 16 encoder&ndash;decoder pairs.</b> Darker blue indicates higher scores within each panel, and bold marks the best encoder per decoder row. Panel (b) includes the original-input fusion baseline, available only for Argon at 50.2. Panel (c) averages the two tracks before rounding.</figcaption>
+        <a href="assets/img/omniread.webp?v=20261222h"><img src="assets/img/omniread.webp?v=20261222h" width="2400" height="541" loading="lazy" decoding="async" alt="Three side-by-side 4x4 encoder-decoder score matrices on OmniRead: (a) Single modality S_single, (b) Modality fusion S_fusion, and (c) Overall OmniRead S, where Fable encoder paired with Argon decoder reaches 67.8."></a>
       </figure>
 
       <figure class="figure figure-card">
