@@ -1020,6 +1020,8 @@ html.lb-open { overflow: hidden; }
 .four-2x2 .four-big { margin: 0 0 10px; font-size: clamp(23px, 2.1vw, 29px); }
 .four-2x2 .four-big.four-trio { font-size: clamp(19px, 1.8vw, 24px); }
 .four-2x2 .four-card > p:not(.four-big) { font-size: 13.5px; line-height: 1.55; }
+.four-2x2 .four-card > p.four-sub { flex: 0; margin: 0 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.four-2x2 .four-card > .four-big:last-child { margin-bottom: 0; }
 
 /* Compact Modality switcher in Figure 2 */
 .mods-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
