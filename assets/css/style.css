@@ -1009,9 +1009,26 @@ html.lb-open { overflow: hidden; }
 /* Results layout: Figure 3 + Figure 4 full-width, Figure 5 beside the four findings */
 .results-stack { display: grid; gap: 28px; margin-bottom: 36px; }
 .results-transfer-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 4.2fr); gap: 28px; align-items: start; margin-bottom: 36px; }
-.table-tabs-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
+.table-tabs-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .table-tabs-head h3 { margin: 0; font-size: var(--fs-xl); font-weight: 650; letter-spacing: -.015em; }
 .table-tabs-head .tablist { margin-bottom: 0; }
+.num-fold { border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+.num-fold-sum {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 18px;
+  cursor: pointer; list-style: none; user-select: none; transition: background .15s;
+}
+.num-fold-sum::-webkit-details-marker { display: none; }
+.num-fold-sum:hover { background: var(--paper-2); }
+.num-fold-sum::before {
+  content: ""; flex: none; width: 7px; height: 7px; margin-left: 2px;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transform: rotate(-45deg); transition: transform .2s var(--ease);
+}
+.num-fold[open] > .num-fold-sum { border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+.num-fold[open] > .num-fold-sum::before { transform: rotate(45deg); }
+.num-fold-title { color: var(--ink); font: 650 16px/1.3 var(--sans); letter-spacing: -.01em; }
+.num-fold-hint { color: var(--muted); font-size: 13.5px; }
+.num-fold-body { padding: 16px 18px 18px; }
 td.incomp { color: var(--ink-2); border-bottom-style: dashed; }
 
 /* Two-track Example tab groups */

@@ -457,13 +457,18 @@
       </figure>
     </div>
 
-    <div class="table-tabs-head">
-      <h3>Full numerical results</h3>
-      <div class="tablist" role="tablist" aria-label="Result tables">
-        <button type="button" role="tab" id="tt-fusion" aria-controls="tp-fusion" aria-selected="true">Modality Fusion <small>5 tasks</small></button>
-        <button type="button" role="tab" id="tt-single" aria-controls="tp-single" aria-selected="false" tabindex="-1">Single Modality <small>9 tasks</small></button>
-      </div>
-    </div>
+    <details class="num-fold">
+      <summary class="num-fold-sum">
+        <span class="num-fold-title">Full numerical results</span>
+        <span class="num-fold-hint">Per-benchmark tables for Modality Fusion (5 tasks) and Single Modality (9 tasks)</span>
+      </summary>
+      <div class="num-fold-body">
+        <div class="table-tabs-head">
+          <div class="tablist" role="tablist" aria-label="Result tables">
+            <button type="button" role="tab" id="tt-fusion" aria-controls="tp-fusion" aria-selected="true">Modality Fusion <small>5 tasks</small></button>
+            <button type="button" role="tab" id="tt-single" aria-controls="tp-single" aria-selected="false" tabindex="-1">Single Modality <small>9 tasks</small></button>
+          </div>
+        </div>
 
     <div class="tabpanel" role="tabpanel" id="tp-fusion" aria-labelledby="tt-fusion">
       <div class="table-wrap table-wide" id="main-table" role="region" aria-labelledby="ca-cap" tabindex="0">
@@ -546,6 +551,8 @@
         </table>
       </div>
     </div>
+      </div>
+    </details>
   </div>
 </section>
 

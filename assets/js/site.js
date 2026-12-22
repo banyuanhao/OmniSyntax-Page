@@ -90,7 +90,7 @@
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
     $$(".section-head, .contribution, .four-card, .paper-intro .shell, .pipeline, .figure, .equation, .card, h3.sub, " +
        ".table-wrap, .task, .table-note, .tablist, .finding, .ablation, .citation-code").forEach(function (n) {
-      if (n.closest(".hero, .tabpanel, .reveal")) return;
+      if (n.closest(".hero, .tabpanel, .num-fold, .reveal")) return;
       var p = n.parentNode;
       var k = p._reveals = (p._reveals || 0) + 1;
       if (k > 1) n.style.setProperty("--d", Math.min(k - 1, 5) * 90 + "ms");
