@@ -22,17 +22,18 @@
 <script defer src="assets/js/zoom.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#overview">Skip to content</a>
+<a class="skip-link" href="#abstract">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="site-header">
   <nav class="shell nav-inner" aria-label="Site">
     <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="26" height="26">OmniSyntax</a>
     <div class="nav-links">
-      <a class="nav-section" href="#findings">Findings</a>
+      <a class="nav-section" href="#abstract">Abstract</a>
       <a class="nav-section" href="#method">Method</a>
       <a class="nav-section" href="#benchmark">Benchmark</a>
       <a class="nav-section" href="#results">Results</a>
+      <a class="nav-section" href="#ablations">Ablations</a>
       <a class="nav-section" href="#examples">Examples</a>
       <a class="nav-cite" href="#citation">Cite</a>
     </div>
@@ -98,8 +99,6 @@
   <div class="chapter-inner shell">
     <a class="chapter-brand" href="#top"><img src="assets/favicon.svg" alt="" width="20" height="20">OmniSyntax</a>
     <div class="chapter-links">
-      <a href="#overview">Overview</a>
-      <a href="#findings">Findings</a>
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
       <a href="#benchmark">Benchmark</a>
@@ -112,56 +111,6 @@
 </nav>
 
 <main>
-<section class="work-intro" id="overview" aria-labelledby="overview-title">
-  <div class="shell">
-    <p class="eyebrow">Overview</p>
-    <h2 id="overview-title">One representation for every modality</h2>
-    <p class="intro-subtitle">Any model that reads code can perceive a modality it was never trained on.</p>
-    <ol class="contributions">
-      <li class="contribution"><span class="contrib-n">01</span>We propose <strong>OmniSyntax</strong>, code as an inspectable, unified, and universal representation for multimodal reasoning.</li>
-      <li class="contribution"><span class="contrib-n">02</span>We propose <strong>OmniRead</strong>, a 14-benchmark suite evaluating 16 encoder&ndash;decoder pairs across single modalities and fusion.</li>
-    </ol>
-  </div>
-</section>
-
-<section class="section findings-section" id="findings" aria-labelledby="findings-title">
-  <div class="shell">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Key results</p>
-        <h2 id="findings-title">Four findings</h2>
-      </div>
-      <p>We evaluate four frontier models, GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon, in both encoder and decoder roles across all 16 pairs on OmniRead, spanning nine single-modality benchmarks and five modality-fusion tasks.</p>
-    </div>
-    <ol class="four">
-      <li class="four-card">
-        <span class="four-n">01</span>
-        <h3>OmniSyntax unlocks perception without a native modality encoder.</h3>
-        <p class="four-big"><span class="count" data-to="74.0">74.0</span>% <span class="four-sep">vs.</span> <span class="count" data-to="64.0">64.0</span>%</p>
-        <p>Models without an audio encoder reach 71&ndash;79% accuracy on MMAU from audio code. On JointAV, Claude Fable 5.2 accepts neither raw audio nor video yet reaches 74.0% on code, beating native multimodal Gemini 4 Argon at 64.0% on raw clips.</p>
-      </li>
-      <li class="four-card">
-        <span class="four-n">02</span>
-        <h3>A unified code representation improves cross-modal fusion.</h3>
-        <p class="four-big four-trio"><span class="tri">+<span class="count" data-to="3.0">3.0</span><small>MMQA (I+T)</small></span><span class="tri">+<span class="count" data-to="4.0">4.0</span><small>MSQA (I+3D)</small></span><span class="tri">+<span class="count" data-to="16.7">16.7</span><small>Ditto (I+R)</small></span></p>
-        <p>Compared with original inputs, GPT-6-Astra gains 3.0, 4.0, and 16.7 points on MMQA, MSQA, and Ditto. Across all four robot policies, scene code outperforms raw camera views on Ditto.</p>
-      </li>
-      <li class="four-card">
-        <span class="four-n">03</span>
-        <h3>Code serves as a universal representation across decoders.</h3>
-        <p class="four-big"><span class="count" data-to="75.3">75.3</span> <span class="four-sep">vs.</span> <span class="count" data-to="75.4">75.4</span></p>
-        <p>Decoders read code written by other models without adaptation, averaging 75.3 cross-decoding versus 75.4 self-decoding on single modality and 48.3 versus 47.5 on fusion. Reading Astra&rsquo;s code zero-shot, Fable reaches 66.9 versus Astra&rsquo;s 63.8.</p>
-      </li>
-      <li class="four-card">
-        <span class="four-n">04</span>
-        <h3>Encoding and decoding capabilities do not necessarily align.</h3>
-        <p class="four-big"><span class="count" data-to="12.1">12.1</span> <span class="four-sep">vs.</span> <span class="count" data-to="2.3">2.3</span> <span class="four-sep">pts</span></p>
-        <p>Overall scores span 12.1 points across encoders versus 2.3 points across decoders. Gemini 4 Argon achieves the top score of 67.8 as a decoder on Fable&rsquo;s code, yet ranks last as an encoder at 53.8.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
 <section class="section" id="abstract" aria-labelledby="abstract-title">
   <div class="shell">
     <div class="section-head">
@@ -185,37 +134,6 @@
         <h2 id="method-title">Method</h2>
       </div>
       <p>OmniSyntax retains the encoder&ndash;decoder formulation of multimodal language models while replacing learned modality encoders and continuous features with a coding-agent encoder <i>E<sub>m</sub></i> and plain-text code <i>p<sub>m</sub></i><sup>*</sup> = <i>E<sub>m</sub></i>(<i>x<sub>m</sub></i>). Without seeing the downstream query <i>q</i>, the encoder writes and revises modality-specific code using execution feedback; a language-model decoder <i>D</i> then reads the frozen code to produce <i>y</i> = <i>D</i>({<i>p<sub>m</sub></i><sup>*</sup>}, <i>q</i>) with no alignment training, learned adapter, or raw media input.</p>
-    </div>
-
-    <div class="eq-row">
-      <div class="eq-box">
-        <span class="eq-k">Standard MLLM &middot; latent features</span>
-        <p class="eq-math"><i>h<sub>m</sub></i> = <i>E<sub>m</sub></i>(<i>x<sub>m</sub></i>), &emsp; <i>y</i> = <i>D</i>({<i>h<sub>m</sub></i>}<sub><i>m</i> &isin; <i>M</i></sub>, <i>q</i>)</p>
-        <p class="eq-sub">Opaque continuous features tied to a single model&rsquo;s embedding space and trained cross-modal adapter.</p>
-      </div>
-      <div class="eq-box">
-        <span class="eq-k">OmniSyntax &middot; code representation</span>
-        <p class="eq-math"><i>p<sub>m</sub></i><sup>*</sup> = <i>E<sub>m</sub></i>(<i>x<sub>m</sub></i>), &emsp; <i>y</i> = <i>D</i>({<i>p<sub>m</sub></i><sup>*</sup>}<sub><i>m</i> &isin; <i>M</i></sub>, <i>q</i>)</p>
-        <p class="eq-sub">Tokenized into one shared text sequence <i>z</i> = [<i>&tau;</i>(<i>p</i><sub><i>m</i><sub>1</sub></sub><sup>*</sup>); &hellip;; <i>&tau;</i>(<i>p</i><sub><i>m<sub>k</sub></i></sub><sup>*</sup>)] &isin; <i>V</i><sup>*</sup> that any language decoder reads directly.</p>
-      </div>
-    </div>
-
-    <div class="props-grid">
-      <div class="prop-card">
-        <span class="prop-k">01 &middot; Inspectable</span>
-        <h3>Explicit quantities &amp; verified replay</h3>
-        <p>Variables expose object poses, layouts, and sound onset times in plain text, while deterministic replay <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>) without the source verifies what was captured.</p>
-      </div>
-      <div class="prop-card">
-        <span class="prop-k">02 &middot; Unified</span>
-        <h3>Shared vocabulary across modalities</h3>
-        <p>A single text vocabulary maps code from images, tables, 3D scans, audio, video, and robot states into one context <i>z</i> &isin; <i>V</i><sup>*</sup> for cross-modal reasoning.</p>
-      </div>
-      <div class="prop-card">
-        <span class="prop-k">03 &middot; Universal</span>
-        <h3>Zero-shot transfer across models</h3>
-        <p>Once an encoder writes code for an observation, different decoders read it unchanged with their own tokenizers, even without a native encoder for that modality.</p>
-      </div>
     </div>
 
     <figure class="figure ov-figure" data-anim="overview">
@@ -286,21 +204,22 @@
       <figcaption><b>Overview of OmniSyntax.</b> The encoder <i>E<sub>m</sub></i> inspects the observation <i>x<sub>m</sub></i>, writes code, and compares the executor&rsquo;s output with the original. After source-free replay, the decoder <i>D</i> reads the frozen code as text and uses the question or instruction <i>q</i> to produce the output <i>y</i>. The code is inspectable, unified across modalities, and universal across the decoders we evaluate.</figcaption>
     </figure>
 
-    <h3 class="sub" id="instantiations">Modality instantiations</h3>
-    <div class="table-wrap" role="region" aria-labelledby="codecs-cap" tabindex="0">
-      <table>
-        <caption id="codecs-cap"><b>Modality instantiations in OmniSyntax.</b> Each modality differs only in what the encoder observes, the code language <i>L<sub>m</sub></i> it writes, and the deterministic executor <i>R<sub>m</sub></i> that renders and replays it.</caption>
-        <thead>
-          <tr><th class="left" scope="col">Modality</th><th class="left" scope="col">Encoder observes</th><th class="left" scope="col">Code <i>L<sub>m</sub></i></th><th class="left" scope="col">Executor <i>R<sub>m</sub></i></th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Audio</th><td class="left">analyses of the waveform</td><td class="left">Python synthesis score</td><td class="left">DSP, Qwen-TTS</td></tr>
-          <tr><th scope="row">Video</th><td class="left">raw video file</td><td class="left">Blender/Python build</td><td class="left">Blender render</td></tr>
-          <tr><th scope="row">Image, table</th><td class="left">image or table</td><td class="left">Canvas JS or SVG</td><td class="left">2D renderer</td></tr>
-          <tr><th scope="row">3D scan</th><td class="left">point cloud + 4 views</td><td class="left">Blender Python</td><td class="left">Blender render</td></tr>
-          <tr><th scope="row">Robot scene</th><td class="left">external/wrist RGB + robot states</td><td class="left">primitive scene code</td><td class="left">Blender render</td></tr>
-        </tbody>
-      </table>
+    <div class="props-grid">
+      <div class="prop-card">
+        <span class="prop-k">01 &middot; Inspectable</span>
+        <h3>Explicit quantities &amp; verified replay</h3>
+        <p>Variables expose object poses, layouts, and sound onset times in plain text, while deterministic replay <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>) without the source verifies what was captured.</p>
+      </div>
+      <div class="prop-card">
+        <span class="prop-k">02 &middot; Unified</span>
+        <h3>Shared vocabulary across modalities</h3>
+        <p>A single text vocabulary maps code from images, tables, 3D scans, audio, video, and robot states into one context <i>z</i> &isin; <i>V</i><sup>*</sup> for cross-modal reasoning.</p>
+      </div>
+      <div class="prop-card">
+        <span class="prop-k">03 &middot; Universal</span>
+        <h3>Zero-shot transfer across models</h3>
+        <p>Once an encoder writes code for an observation, different decoders read it unchanged with their own tokenizers, even without a native encoder for that modality.</p>
+      </div>
     </div>
 
     <figure class="figure mods-figure" data-anim="modalities">
@@ -320,92 +239,52 @@
       <p>OmniRead measures how much information a decoder recovers from task-blind code across two complementary tracks: <strong>Single Modality</strong> spans nine benchmarks and 850 questions across I, T, 3D, A, and V to test single-input fidelity, while <strong>Modality Fusion</strong> spans five benchmarks and 324 instances across A+V+I, A+V, I+T, I+3D, and I+R to test cross-modal integration. Both tracks evaluate all 16 encoder&ndash;decoder pairs and carry equal weight in the overall score <i>S</i> = &frac12;(<i>S</i><sub>single</sub> + <i>S</i><sub>fusion</sub>).</p>
     </div>
 
-    <h3 class="sub">Single-modality track (9 benchmarks, 850 items)</h3>
-    <ul class="tasks tasks-sm">
-      <li class="task">
-        <span class="code">I</span>
-        <h3>Image</h3>
-        <p class="mods">3 benchmarks &middot; 300 questions</p>
-        <p>Compositional visual reasoning, scene-text reading, and general visual understanding encoded as Canvas JS or SVG drawing code.</p>
-        <ul class="b-list">
-          <li><b>GQA</b><span>100 &middot; EM</span></li>
-          <li><b>TextVQA</b><span>100 &middot; VQA acc.</span></li>
-          <li><b>MMBench</b><span>100 &middot; acc.</span></li>
-        </ul>
-      </li>
-      <li class="task">
-        <span class="code">T</span>
-        <h3>Table</h3>
-        <p class="mods">3 benchmarks &middot; 300 questions</p>
-        <p>Table question answering, fact verification, and hierarchical header reasoning encoded as Canvas JS or SVG grid layouts.</p>
-        <ul class="b-list">
-          <li><b>WTQ</b><span>100 &middot; denotation acc.</span></li>
-          <li><b>TabFact</b><span>100 &middot; acc.</span></li>
-          <li><b>HiTab</b><span>100 &middot; EM</span></li>
-        </ul>
-      </li>
-      <li class="task">
-        <span class="code">3D</span>
-        <h3>3D Scan</h3>
-        <p class="mods">ScanQA &middot; 100 questions</p>
-        <p>Indoor spatial reasoning with four questions per scan across 25 scenes encoded into metric Blender Python geometry.</p>
-        <dl><dt>Size</dt><dd>100 across 25 scans</dd><dt>Metric</dt><dd>relaxed match</dd></dl>
-      </li>
-      <li class="task">
-        <span class="code">A</span>
-        <h3>Audio</h3>
-        <p class="mods">MMAU &middot; 100 questions</p>
-        <p>Audio reasoning across 35 sound, 31 music, and 34 speech recordings encoded as Python DSP and TTS synthesis scores.</p>
-        <dl><dt>Size</dt><dd>100 clips</dd><dt>Metric</dt><dd>accuracy</dd></dl>
-      </li>
-      <li class="task">
-        <span class="code">V</span>
-        <h3>Video</h3>
-        <p class="mods">MVBench &middot; 50 questions</p>
-        <p>Temporal reasoning over silent 8&ndash;12&nbsp;s clips reconstructed as time-varying 4D Blender/Python scene builds.</p>
-        <dl><dt>Size</dt><dd>50 silent 8&ndash;12&nbsp;s clips</dd><dt>Metric</dt><dd>accuracy</dd></dl>
-      </li>
-    </ul>
+    <div class="bench-two">
+      <div class="bench-track">
+        <div class="bench-track-head">
+          <h3>Single Modality (<i>S</i><sub>single</sub>)</h3>
+          <span>9 benchmarks &middot; 850 items</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th class="left" scope="col">Benchmark</th><th scope="col">Modality</th><th class="num-c" scope="col">Size</th><th class="left" scope="col">Metric</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">GQA</th><td><span class="bench-badge">I</span></td><td class="num-c">100</td><td class="left">exact match</td></tr>
+            <tr><th scope="row">TextVQA</th><td><span class="bench-badge">I</span></td><td class="num-c">100</td><td class="left">VQA accuracy</td></tr>
+            <tr><th scope="row">MMBench</th><td><span class="bench-badge">I</span></td><td class="num-c">100</td><td class="left">accuracy</td></tr>
+            <tr><th scope="row">WikiTableQuestions (WTQ)</th><td><span class="bench-badge">T</span></td><td class="num-c">100</td><td class="left">denotation accuracy</td></tr>
+            <tr><th scope="row">TabFact</th><td><span class="bench-badge">T</span></td><td class="num-c">100</td><td class="left">accuracy</td></tr>
+            <tr><th scope="row">HiTab</th><td><span class="bench-badge">T</span></td><td class="num-c">100</td><td class="left">exact match</td></tr>
+            <tr><th scope="row">ScanQA</th><td><span class="bench-badge">3D</span></td><td class="num-c">100</td><td class="left">relaxed match</td></tr>
+            <tr><th scope="row">MMAU</th><td><span class="bench-badge">A</span></td><td class="num-c">100</td><td class="left">accuracy</td></tr>
+            <tr><th scope="row">MVBench</th><td><span class="bench-badge">V</span></td><td class="num-c">50</td><td class="left">accuracy</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-    <h3 class="sub">Modality-fusion track (5 benchmarks, 324 items)</h3>
-    <ul class="tasks">
-      <li class="task">
-        <span class="code">A+V+I</span>
-        <h3>ICQ-Highlight (ICQ)</h3>
-        <p class="mods">audio + video + image</p>
-        <p>Given a query image and a short text refinement, the decoder locates the matching moment in a 150&nbsp;s video and predicts its start and end times.</p>
-        <dl><dt>Size</dt><dd>50 queries</dd><dt>Metric</dt><dd>R@1<sub>0.5</sub></dd></dl>
-      </li>
-      <li class="task">
-        <span class="code">A+V</span>
-        <h3>JointAVBench (JointAV)</h3>
-        <p class="mods">audio + video</p>
-        <p>The decoder reads separate audio and video code for a 5.1&ndash;9.5&nbsp;s clip and picks one of four answers requiring joint audiovisual evidence.</p>
-        <dl><dt>Size</dt><dd>50 questions</dd><dt>Metric</dt><dd>accuracy</dd></dl>
-      </li>
-      <li class="task">
-        <span class="code">I+T</span>
-        <h3>MultiModalQA (MMQA)</h3>
-        <p class="mods">image + table</p>
-        <p>The decoder combines candidate images, a table, and text passages to compose a list of answers across modalities.</p>
-        <dl><dt>Size</dt><dd>100 questions</dd><dt>Metric</dt><dd>list EM</dd></dl>
-      </li>
-      <li class="task">
-        <span class="code">I+3D</span>
-        <h3>MSQA</h3>
-        <p class="mods">image + 3D scan</p>
-        <p>Given a standing position and facing direction in one of 47 ScanNet rooms with object crops, the decoder gives a short free-form spatial answer.</p>
-        <dl><dt>Size</dt><dd>100 questions</dd><dt>Metric</dt><dd>relaxed match</dd></dl>
-      </li>
-      <li class="task">
-        <span class="code">I+R</span>
-        <h3>Ditto-Bench (Ditto)</h3>
-        <p class="mods">image + robot state</p>
-        <p>The decoder acts as a closed-loop robot policy across six task families, reading scene code at each decision within a 450-step limit.</p>
-        <dl><dt>Size</dt><dd>24 tasks</dd><dt>Metric</dt><dd>task success</dd></dl>
-      </li>
-    </ul>
-    <p class="table-note">For each encoder&ndash;decoder pair, <i>S</i><sub>single</sub> is the arithmetic mean of the nine single-modality scores and <i>S</i><sub>fusion</sub> is the arithmetic mean of the five fusion scores, each scaled to 0&ndash;100. The overall OmniRead score weights both tracks equally: <i>S</i> = &frac12;(<i>S</i><sub>single</sub> + <i>S</i><sub>fusion</sub>). Missing code, failed replays, and episodes ending in error count as failures.</p>
+      <div class="bench-track">
+        <div class="bench-track-head">
+          <h3>Modality Fusion (<i>S</i><sub>fusion</sub>)</h3>
+          <span>5 benchmarks &middot; 324 items</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th class="left" scope="col">Benchmark</th><th scope="col">Modalities</th><th class="num-c" scope="col">Size</th><th class="left" scope="col">Metric</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">ICQ-Highlight (ICQ)</th><td><span class="bench-badge">A+V+I</span></td><td class="num-c">50</td><td class="left">R@1<sub>0.5</sub></td></tr>
+            <tr><th scope="row">JointAVBench (JointAV)</th><td><span class="bench-badge">A+V</span></td><td class="num-c">50</td><td class="left">accuracy</td></tr>
+            <tr><th scope="row">MultiModalQA (MMQA)</th><td><span class="bench-badge">I+T</span></td><td class="num-c">100</td><td class="left">list exact match</td></tr>
+            <tr><th scope="row">MSQA</th><td><span class="bench-badge">I+3D</span></td><td class="num-c">100</td><td class="left">relaxed match</td></tr>
+            <tr><th scope="row">Ditto-Bench (Ditto)</th><td><span class="bench-badge">I+R</span></td><td class="num-c">24</td><td class="left">task success</td></tr>
+          </tbody>
+        </table>
+        <div class="bench-score-box">
+          <b>Scoring.</b> Modalities: image (I), table (T), 3D scan (3D), audio (A), video (V), and robot state (R); + denotes modality fusion. <i>S</i><sub>single</sub> averages the nine single-modality scores and <i>S</i><sub>fusion</sub> averages the five fusion scores on a 0&ndash;100 scale. The final OmniRead score weights both tracks equally: <b><i>S</i> = &frac12;(<i>S</i><sub>single</sub> + <i>S</i><sub>fusion</sub>)</b>. Missing code, failed replays, and episodes ending in error count as failures.
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -432,24 +311,32 @@
     </div>
 
     <div class="results-transfer-grid">
-      <ul class="findings">
-        <li class="finding">
+      <ol class="four four-2x2">
+        <li class="four-card">
+          <span class="four-n">01</span>
           <h3>OmniSyntax unlocks perception without a native modality encoder</h3>
-          <p>On MMAU, Astra, Opus, and Fable cannot accept audio input, yet reach <span class="num">71%</span>, <span class="num">74%</span>, and <span class="num">79%</span> on their own audio code and up to <span class="num">76&ndash;79%</span> across encoders. On JointAV, Fable accepts neither raw audio nor video yet reaches <span class="num">74.0%</span> on its own code, outperforming native multimodal Argon&rsquo;s <span class="num">64.0%</span> on raw audiovisual clips by 10 points.</p>
+          <p class="four-big"><span class="count" data-to="74.0">74.0</span>% <span class="four-sep">vs.</span> <span class="count" data-to="64.0">64.0</span>%</p>
+          <p>Models without an audio encoder reach 71&ndash;79% on MMAU from audio code. On JointAV, Fable accepts neither raw audio nor video yet reaches 74.0% on code, beating native multimodal Argon&rsquo;s 64.0% on raw clips.</p>
         </li>
-        <li class="finding">
+        <li class="four-card">
+          <span class="four-n">02</span>
           <h3>A unified code representation improves cross-modal fusion</h3>
-          <p>Compared with original inputs, Astra reading its own code improves from 73.0% to <span class="num">76.0%</span> on MMQA, from 27.0% to <span class="num">31.0%</span> on MSQA, and from 37.5% to <span class="num">54.2%</span> on Ditto. Paired with the strongest scene encoder, all four robot policies beat raw camera views on Ditto: Fable rises from 54.2% to <span class="num">66.7%</span>, Opus from 29.2% to <span class="num">58.3%</span>, and Argon from 20.8% to <span class="num">54.2%</span>.</p>
+          <p class="four-big four-trio"><span class="tri">+<span class="count" data-to="3.0">3.0</span><small>MMQA (I+T)</small></span><span class="tri">+<span class="count" data-to="4.0">4.0</span><small>MSQA (I+3D)</small></span><span class="tri">+<span class="count" data-to="16.7">16.7</span><small>Ditto (I+R)</small></span></p>
+          <p>Compared with original inputs, Astra gains 3.0, 4.0, and 16.7 points on MMQA, MSQA, and Ditto. Paired with the strongest scene encoder, all four robot policies beat raw camera views on Ditto.</p>
         </li>
-        <li class="finding">
+        <li class="four-card">
+          <span class="four-n">03</span>
           <h3>Code serves as a universal representation across decoders</h3>
-          <p>Decoders read code written by other models zero-shot without adaptation, averaging <span class="num">75.3</span> cross-decoding versus <span class="num">75.4</span> self-decoding on single modality and <span class="num">48.3</span> versus <span class="num">47.5</span> on fusion. Reading Astra&rsquo;s code zero-shot, Opus (<span class="num">64.8</span>) and Fable (<span class="num">66.9</span>) beat Astra itself (<span class="num">63.8</span>), and Argon reaches <span class="num">67.8</span> on Fable&rsquo;s code versus Fable&rsquo;s <span class="num">66.6</span>.</p>
+          <p class="four-big"><span class="count" data-to="75.3">75.3</span> <span class="four-sep">vs.</span> <span class="count" data-to="75.4">75.4</span></p>
+          <p>Decoders read code written by other models zero-shot, averaging 75.3 cross-decoding vs. 75.4 self-decoding on single modality and 48.3 vs. 47.5 on fusion. Reading Astra&rsquo;s code, Opus (64.8) and Fable (66.9) beat Astra (63.8).</p>
         </li>
-        <li class="finding">
+        <li class="four-card">
+          <span class="four-n">04</span>
           <h3>Encoding and decoding capabilities do not necessarily align</h3>
-          <p>The four models perform similarly as decoders, spanning <span class="num">2.3</span> points, yet diverge by <span class="num">12.1</span> points as encoders. Argon achieves the highest overall score as a decoder (<span class="num">67.8</span> on Fable&rsquo;s code), yet its own encoded code ranks last under every decoder (<span class="num">53.8</span> mean versus <span class="num">65.1</span> for Astra and <span class="num">65.9</span> for Fable), underscoring the benefit of decoupling encoder from decoder.</p>
+          <p class="four-big"><span class="count" data-to="12.1">12.1</span> <span class="four-sep">vs.</span> <span class="count" data-to="2.3">2.3</span> <span class="four-sep">pts</span></p>
+          <p>Overall scores span 12.1 points across encoders vs. 2.3 points across decoders. Argon achieves the top score of 67.8 as a decoder on Fable&rsquo;s code, yet ranks last as an encoder at 53.8.</p>
         </li>
-      </ul>
+      </ol>
 
       <figure class="figure figure-card">
         <a href="assets/img/transfer.webp"><img src="assets/img/transfer.webp" width="1200" height="922" loading="lazy" decoding="async" alt="Scatter plot of cross-decoder score (D != E_m) against encoder self-decoding score (D = E_m) across all 14 benchmarks, clustering tightly around the identity line within a plus/minus 5 point band."></a>

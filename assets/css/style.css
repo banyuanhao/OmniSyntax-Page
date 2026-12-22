@@ -1007,8 +1007,39 @@ html.lb-open { overflow: hidden; }
 .omx-readout { min-height: 2.4em; margin: 12px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--paper-2); color: var(--ink-2); font-size: 13px; line-height: 1.45; }
 
 /* Results layout: Figure 3 + Figure 4 full-width, Figure 5 beside the four findings */
-.results-stack { display: grid; gap: 28px; margin-bottom: 36px; }
-.results-transfer-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 4.2fr); gap: 28px; align-items: start; }
+.results-stack { display: grid; gap: 28px; margin-bottom: 32px; }
+.results-transfer-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 4.3fr); gap: 24px; align-items: start; }
+.four.four-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.four-2x2 .four-card { padding: 16px 18px; }
+.four-2x2 .four-card h3 { margin: 8px 0 10px; font-size: 15.5px; }
+.four-2x2 .four-big { margin: 0 0 10px; font-size: clamp(23px, 2.1vw, 29px); }
+.four-2x2 .four-big.four-trio { font-size: clamp(19px, 1.8vw, 24px); }
+.four-2x2 .four-card > p:not(.four-big) { font-size: 13.5px; line-height: 1.55; }
+
+/* Compact Modality switcher in Figure 2 */
+.mods-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.mods-tab {
+  min-height: 30px; padding: 4px 12px; border: 1px solid var(--rule-2); border-radius: 999px;
+  background: #fff; color: var(--ink-2); font: 500 12.5px/1.2 var(--sans); transition: background .15s, color .15s, border-color .15s;
+}
+.mods-tab:hover { border-color: var(--ink); color: var(--ink); }
+.mods-tab[aria-current="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.mods-head.mods-head-3, .mr.mr-single { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.mods-head.mods-head-3::before { display: none; }
+.mr.mr-single { padding-top: 10px; }
+
+/* Compact two-column Benchmark summary (Table 2 style) */
+.bench-two { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 20px; align-items: stretch; }
+.bench-track { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.bench-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; padding: 14px 18px 12px; border-bottom: 1px solid var(--rule); background: var(--paper-2); }
+.bench-track-head h3 { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
+.bench-track-head span { color: var(--muted); font: 500 12.5px/1.3 var(--mono); }
+.bench-track table { font-size: 13.5px; }
+.bench-track th, .bench-track td { padding: 8px 14px; }
+.bench-track td.num-c, .bench-track th.num-c { text-align: right; font-variant-numeric: tabular-nums; }
+.bench-badge { display: inline-block; padding: 1px 7px; border-radius: 3px; background: var(--accent-tint); color: var(--accent-dark); font: 700 11.5px/1.4 var(--mono); }
+.bench-score-box { margin-top: auto; padding: 14px 18px; border-top: 1px solid var(--rule); background: var(--paper-2); color: var(--ink-2); font-size: 13.5px; line-height: 1.58; }
+.bench-score-box b { color: var(--ink); font-weight: 600; }
 
 /* Two-track Example tab groups */
 .ex-tracks { display: grid; gap: 10px; margin-bottom: 20px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-2); }
@@ -1022,10 +1053,15 @@ html.lb-open { overflow: hidden; }
   .ov.ov-hg { grid-template-columns: minmax(0, 1fr); grid-template-areas: "m" "e" "c" "d" "t"; max-width: 560px; margin-inline: auto; }
   .results-transfer-grid { grid-template-columns: 1fr; }
   .results-transfer-grid .figure { max-width: 460px; }
-  .tasks.tasks-sm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .bench-two { grid-template-columns: 1fr; }
+  .mr.mr-single { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "o r" "p p"; gap: 8px 10px; }
 }
 @media (max-width: 820px) {
-  .props-grid, .eq-row { grid-template-columns: 1fr; }
-  .tasks.tasks-sm { grid-template-columns: 1fr; }
+  .props-grid { grid-template-columns: 1fr; }
   .ex-track-label { width: 100%; margin-bottom: 2px; }
+}
+@media (max-width: 640px) {
+  .four.four-2x2 { grid-template-columns: 1fr; }
 }

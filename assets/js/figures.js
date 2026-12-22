@@ -238,34 +238,68 @@
     return box;
   }
 
-  function buildModalities(stage) {
-    var rows = el("div", { cls: "mods" }, [
-      el("div", { cls: "mods-head", "aria-hidden": "true" }, [el("span", { text: "Source" }), el("span", { text: "Program (excerpt)" }), el("span", { text: "Replay (no source)" })])
+  function buildModalities(stage, lead) {
+    var items = D.modalities;
+    var cur = 0;
+    var head = el("div", { cls: "mods-head mods-head-3", "aria-hidden": "true" }, [
+      el("span", { text: "Source" }),
+      el("span", { text: "Code (excerpt)" }),
+      el("span", { text: "Replay (no source)" })
     ]);
-    var codes = [];
-    D.modalities.forEach(function (m) {
+    var slot = el("div", { cls: "mods-slot" });
+    var box = el("div", { cls: "mods mods-compact" }, [head, slot]);
+    stage.appendChild(box);
+
+    var articles = [], codes = [];
+    items.forEach(function (m) {
       var code = codeBlock(m.code, "mc-code");
       codes.push(code);
-      rows.appendChild(el("article", { cls: "mr k-" + m.kind, "aria-label": m.name }, [
-        el("header", { cls: "mr-head" }, [el("h4", { text: m.name })]),
+      var art = el("article", { cls: "mr mr-single k-" + m.kind, "aria-label": m.name }, [
         el("div", { cls: "mr-pane orig", "data-from": "1" }, [stack(m.orig, m.kind, m.name + " source")]),
         el("div", { cls: "mr-pane prog", "data-from": "2" }, [
           el("p", { cls: "mr-lang" }, [m.lang, el("b", { text: m.size })]), code]),
-        el("div", { cls: "mr-pane rep", "data-from": "3" }, [stack(m.rep, m.kind, m.name + " replay rendered from the program without the source")])
-      ]));
+        el("div", { cls: "mr-pane rep", "data-from": "3" }, [stack(m.rep, m.kind, m.name + " replay rendered from code without the source")])
+      ]);
+      articles.push(art);
     });
-    stage.appendChild(rows);
-    var typeDur = Math.max.apply(null, codes.map(function (c) { return c._dur; }));
-    var steps = [{ dur: 600 }, { dur: 1200 }, { dur: typeDur + 400 }, { dur: 1500 }, { dur: 9000 }];
+
     var player = new Player({
       onStep: function (i) {
-        setStage(rows, i, i === 4);
-        codes.forEach(function (c) { typing(c, i === 2); });
+        setStage(box, i, i === 4);
+        typing(codes[cur], i === 2);
       },
-      onEnd: function () { player.load(steps, 0); }
+      onEnd: function () { show((cur + 1) % items.length, false); }
     });
-    if (motion) player.load(steps, 0); else setStage(rows, 4, true);
-    return { player: player };
+
+    var tabBtns = items.map(function (m, idx) {
+      var b = el("button", { type: "button", cls: "mods-tab", text: m.name });
+      b.addEventListener("click", function () { pauseFor(player); show(idx, true); });
+      return b;
+    });
+    lead.appendChild(el("div", { cls: "mods-tabs", role: "group", "aria-label": "Modality" }, tabBtns));
+
+    function stepsFor(idx) {
+      return [{ dur: 350 }, { dur: 950 }, { dur: codes[idx]._dur + 350 }, { dur: 1200 }, { dur: 3800 }];
+    }
+    function show(idx, manual) {
+      cur = idx;
+      tabBtns.forEach(function (b, j) {
+        if (j === idx) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      });
+      empty(slot);
+      slot.appendChild(articles[idx]);
+      if (manual) {
+        typing(codes[idx], false);
+        setStage(box, 4, true);
+      } else {
+        player.load(stepsFor(idx), 0);
+      }
+    }
+    if (motion) show(0, false); else show(0, true);
+    return {
+      player: player,
+      resume: function () { show(cur, false); }
+    };
   }
 
   /* =====================================================================================
