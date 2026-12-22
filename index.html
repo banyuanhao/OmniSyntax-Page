@@ -292,22 +292,6 @@
     </div>
     <div class="table-grid">
       <div class="ablation">
-        <h3>Which audio inputs matter?</h3>
-        <p>Using Claude Opus 5.5 as encoder and GPT-6-Astra as decoder, we expand the acoustic analyses supplied to the encoder in three cumulative stages on 100 non-speech MMAU clips and on the 50 JointAV questions with video withheld.</p>
-        <div class="table-wrap" role="region" aria-labelledby="audio-cap" tabindex="0">
-          <table>
-            <caption id="audio-cap"><b>Audio input ablation.</b> GPT-6-Astra accuracy (%) given the question alone or audio code written by Claude Opus 5.5 from cumulative analysis inputs. JointAV excludes video.</caption>
-            <thead><tr><th class="left" scope="col">Condition</th><th scope="col">MMAU</th><th scope="col">JointAV</th></tr></thead>
-            <tbody>
-              <tr><th scope="row" class="orig">Question only</th><td class="orig">60.0</td><td class="orig">38.0</td></tr>
-              <tr class="group-start"><th scope="row">Spectrogram and metrics</th><td>70.0</td><td>42.0</td></tr>
-              <tr><th scope="row">&emsp;+ tags, notes, signal features</th><td class="best">79.0</td><td>50.0</td></tr>
-              <tr><th scope="row">&emsp;+ transcript and caption</th><td>75.0</td><td class="best">52.0</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="ablation">
         <h3>Code versus replay</h3>
         <p>Code keeps numerical parameters directly inspectable and unifies heterogeneous inputs in one shared text space. Evaluating GPT-6-Astra on the exact same visual code versus its rendered replay shows code outperforms replay on four of five tasks, led by a 20.9-point advantage on Ditto.</p>
         <div class="table-wrap" role="region" aria-labelledby="replay-cap" tabindex="0">
@@ -335,21 +319,6 @@
               <tr><th scope="row">Original multi-view images (4&ndash;10)</th><td>73.0</td></tr>
               <tr><th scope="row">3D scene code</th><td class="best">75.0</td></tr>
               <tr><th scope="row">Rendered 2D replays</th><td>63.0</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="ablation">
-        <h3>Robot control with oracle geometry</h3>
-        <p>Holding the GPT-6-Astra policy fixed across the 24 Ditto starts, we compare original context, our reconstructed scene code, and simulator oracle scene code in the identical primitive format. Oracle gains concentrate on precision insertion and ring unlocking.</p>
-        <div class="table-wrap" role="region" aria-labelledby="robot-cap" tabindex="0">
-          <table>
-            <caption id="robot-cap"><b>Ditto successes by difficulty.</b> Successful episodes out of 24 starts for the same GPT-6-Astra policy with a 450-step limit and one episode per start.</caption>
-            <thead><tr><th class="left" scope="col">Policy input</th><th scope="col">Easy (12)</th><th scope="col">Medium (12)</th><th scope="col">All (24)</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Original context</th><td>4</td><td>5</td><td>9</td></tr>
-              <tr><th scope="row">Ours</th><td>7</td><td>6</td><td>13</td></tr>
-              <tr><th scope="row">Oracle scene code</th><td class="best">10</td><td class="best">8</td><td class="best">18</td></tr>
             </tbody>
           </table>
         </div>
