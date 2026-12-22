@@ -30,7 +30,6 @@
     <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="26" height="26">OmniSyntax</a>
     <div class="nav-links">
       <a class="nav-section" href="#findings">Findings</a>
-      <a class="nav-section" href="#abstract">Abstract</a>
       <a class="nav-section" href="#method">Method</a>
       <a class="nav-section" href="#benchmark">Benchmark</a>
       <a class="nav-section" href="#results">Results</a>
@@ -101,7 +100,6 @@
     <a class="chapter-brand" href="#top"><img src="assets/favicon.svg" alt="" width="20" height="20">OmniSyntax</a>
     <div class="chapter-links">
       <a href="#findings">Findings</a>
-      <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#results">Results</a>
@@ -127,21 +125,6 @@
       <li class="takeaway"><span class="contrib-n">03</span><span><strong>Code serves as a universal representation across decoders</strong>, transferring directly across models so any decoder can read code written by another encoder without training or adaptation.</span></li>
       <li class="takeaway"><span class="contrib-n">04</span><span><strong>Encoding and decoding capabilities do not necessarily align</strong>, making decoupling the encoder from the decoder effective for pairing a strong code writer with a strong reader.</span></li>
     </ol>
-  </div>
-</section>
-
-<section class="section" id="abstract" aria-labelledby="abstract-title">
-  <div class="shell">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Paper</p>
-        <h2 id="abstract-title">Abstract</h2>
-      </div>
-      <div class="reading abstract">
-        <p>Multimodal models typically require a dedicated encoder and alignment training for each new modality. We introduce OmniSyntax, a framework that represents observations, including images, video, audio, 3D scans, and robot states, as code. A coding agent reconstructs an input without seeing the downstream question, revises its code using execution feedback, and submits it for replay without the source. A reasoning agent reads the resulting code to answer questions, locate events, or control a robot.</p>
-        <p>Furthermore, we introduce OmniRead to evaluate 16 encoder&ndash;decoder pairs across nine single-modality benchmarks and five modality fusion tasks. We found that OmniSyntax enables perception without a native modality encoder, allowing models to reason over modalities they were never trained on: GPT-6-Astra, which cannot accept audio input, achieves 62% accuracy on a video-audio question answering subtask, comparable to the performance of the native multimodal model Gemini 4 Argon at 64%. By combining inputs from different modalities in a unified code representation, OmniSyntax also enhances cross-modal fusion: for GPT-6-Astra, it outperforms the original context by 3.0, 4.0, and 16.7 points on image&ndash;table, image&ndash;3D, and image&ndash;robot-state fusion, respectively. Finally, code can serve as a universal intermediate and transfer directly across models. While decoders typically need training to interpret a particular encoder&rsquo;s features, both Claude Opus 5.5 and Claude Fable 5.2 can read GPT-6-Astra&rsquo;s code without adaptation. Together, these results establish code as an inspectable, unified, and universal representation for multimodal perception and fusion.</p>
-      </div>
-    </div>
   </div>
 </section>
 
