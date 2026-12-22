@@ -14,12 +14,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261222b">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp" imagesrcset="assets/examples/avi/avi-021-800w.webp 800w, assets/examples/avi/avi-021.webp 1024w" imagesizes="(max-width: 720px) 90vw, 400px">
-<script defer src="assets/js/site.js"></script>
-<script defer src="assets/figs/figs.js"></script>
-<script defer src="assets/js/figures.js"></script>
-<script defer src="assets/js/zoom.js"></script>
+<script defer src="assets/js/site.js?v=20261222b"></script>
+<script defer src="assets/figs/figs.js?v=20261222b"></script>
+<script defer src="assets/js/figures.js?v=20261222b"></script>
+<script defer src="assets/js/zoom.js?v=20261222b"></script>
 </head>
 <body>
 <a class="skip-link" href="#abstract">Skip to content</a>
@@ -133,7 +133,7 @@
         <p class="eyebrow">How it works</p>
         <h2 id="method-title">Method</h2>
       </div>
-      <p>OmniSyntax retains the encoder&ndash;decoder formulation of multimodal language models while replacing learned modality encoders and continuous features with a coding-agent encoder <i>E<sub>m</sub></i> and plain-text code <i>p<sub>m</sub></i><sup>*</sup> = <i>E<sub>m</sub></i>(<i>x<sub>m</sub></i>). Without seeing the downstream query <i>q</i>, the encoder writes and revises modality-specific code using execution feedback; a language-model decoder <i>D</i> then reads the frozen code to produce <i>y</i> = <i>D</i>({<i>p<sub>m</sub></i><sup>*</sup>}, <i>q</i>) with no alignment training, learned adapter, or raw media input.</p>
+      <p>In OmniSyntax, the encoder and decoder exchange code rather than model-specific latent features. The encoder <i>E<sub>m</sub></i> is a coding agent that inspects an observation with modality-specific tools, executes its drafts with a deterministic executor <i>R<sub>m</sub></i>, compares the reconstruction against the source, and revises the code without seeing the downstream question. After independent replay without the source, any language-model decoder <i>D</i> reads the tokenized code directly alongside the query, with no alignment training or raw media input.</p>
     </div>
 
     <figure class="figure ov-figure" data-anim="overview">
@@ -236,7 +236,7 @@
         <p class="eyebrow">Benchmark</p>
         <h2 id="benchmark-title">OmniRead</h2>
       </div>
-      <p>OmniRead measures how much information a decoder recovers from task-blind code across two complementary tracks: <strong>Single Modality</strong> spans nine benchmarks and 850 questions across I, T, 3D, A, and V to test single-input fidelity, while <strong>Modality Fusion</strong> spans five benchmarks and 324 instances across A+V+I, A+V, I+T, I+3D, and I+R to test cross-modal integration. Both tracks evaluate all 16 encoder&ndash;decoder pairs and carry equal weight in the overall score <i>S</i> = &frac12;(<i>S</i><sub>single</sub> + <i>S</i><sub>fusion</sub>).</p>
+      <p>OmniRead measures how much information a decoder can recover from code written without access to the question. Its two tracks test complementary abilities: <strong>Single Modality</strong> asks whether code preserves information about one input across nine benchmarks and 850 questions, while <strong>Modality Fusion</strong> asks whether a unified representation helps combine evidence across inputs on five benchmarks and 324 instances. We vary the encoder and decoder independently across all 16 pairs and weight both tracks equally.</p>
     </div>
 
     <div class="bench-two">
@@ -295,7 +295,7 @@
         <p class="eyebrow">Experiments</p>
         <h2 id="results-title">Results</h2>
       </div>
-      <p>We evaluate GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both encoder and decoder roles at medium reasoning effort across all 16 encoder&ndash;decoder pairs. Every final submission is verified via source-free replay <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>) in a fresh sandbox without the observation; failed replays count as missing. Pairing Fable as encoder with Argon as decoder reaches the top overall score of 67.8, with 79.7 on single modality and 55.8 on modality fusion versus Argon&rsquo;s 50.2 on original fusion media.</p>
+      <p>We evaluate GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both roles at medium reasoning effort, yielding 16 encoder&ndash;decoder pairs. Each final submission is replayed in a fresh sandbox without the observation, and failed replays count as missing. Across all pairs, overall OmniRead scores average 61.7 and peak at 67.8 when Argon reads Fable&rsquo;s code, reaching 79.7 on single modality and 55.8 on modality fusion. Among the four models, only Argon natively accepts the raw inputs of all five fusion benchmarks, scoring 50.2 on the original media.</p>
     </div>
 
     <div class="results-stack">
@@ -328,13 +328,13 @@
           <span class="four-n">03</span>
           <h3>Code serves as a universal representation across decoders</h3>
           <p class="four-big"><span class="count" data-to="75.3">75.3</span> <span class="four-sep">vs.</span> <span class="count" data-to="75.4">75.4</span></p>
-          <p>Decoders read code written by other models zero-shot, averaging 75.3 cross-decoding vs. 75.4 self-decoding on single modality and 48.3 vs. 47.5 on fusion. Reading Astra&rsquo;s code, Opus (64.8) and Fable (66.9) beat Astra (63.8).</p>
+          <p>Decoders read code written by other models without adaptation, averaging 75.3 cross-decoding versus 75.4 self-decoding on single modality and 48.3 versus 47.5 on fusion. Reading Astra&rsquo;s code zero-shot, Opus reaches 64.8 and Fable reaches 66.9, both exceeding Astra&rsquo;s 63.8.</p>
         </li>
         <li class="four-card">
           <span class="four-n">04</span>
           <h3>Encoding and decoding capabilities do not necessarily align</h3>
           <p class="four-big"><span class="count" data-to="12.1">12.1</span> <span class="four-sep">vs.</span> <span class="count" data-to="2.3">2.3</span> <span class="four-sep">pts</span></p>
-          <p>Overall scores span 12.1 points across encoders vs. 2.3 points across decoders. Argon achieves the top score of 67.8 as a decoder on Fable&rsquo;s code, yet ranks last as an encoder at 53.8.</p>
+          <p>Overall scores span 12.1 points across encoders versus 2.3 points across decoders. Argon achieves the highest overall score of 67.8 as a decoder on Fable&rsquo;s code, yet its own encoded code ranks last under every decoder at 53.8.</p>
         </li>
       </ol>
 
