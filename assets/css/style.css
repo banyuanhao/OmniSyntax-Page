@@ -1006,6 +1006,13 @@ html.lb-open { overflow: hidden; }
 .omx.full .omx-cell { transition: none; }
 .omx-readout { min-height: 2.4em; margin: 12px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--paper-2); color: var(--ink-2); font-size: 13px; line-height: 1.45; }
 
+/* Four plain-sentence findings before Abstract */
+#findings .section-head { margin-bottom: 16px; }
+.takeaways { display: grid; gap: 10px; max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.takeaway { display: grid; grid-template-columns: 2.3em minmax(0, 1fr); align-items: baseline; color: #222; font: 400 16.5px/1.62 var(--sans); }
+.takeaway .contrib-n { margin-right: 0; }
+.takeaway strong { color: var(--ink); font-weight: 650; }
+
 /* Results layout: Figure 3 + Figure 4 full-width, Figure 5 beside the four findings */
 .results-stack { display: grid; gap: 28px; margin-bottom: 32px; }
 .results-transfer-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(260px, 4.3fr); gap: 24px; align-items: start; }

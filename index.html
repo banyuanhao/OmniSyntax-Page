@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261222b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261222c">
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp" imagesrcset="assets/examples/avi/avi-021-800w.webp 800w, assets/examples/avi/avi-021.webp 1024w" imagesizes="(max-width: 720px) 90vw, 400px">
 <script defer src="assets/js/site.js?v=20261222b"></script>
 <script defer src="assets/figs/figs.js?v=20261222b"></script>
@@ -22,13 +22,14 @@
 <script defer src="assets/js/zoom.js?v=20261222b"></script>
 </head>
 <body>
-<a class="skip-link" href="#abstract">Skip to content</a>
+<a class="skip-link" href="#findings">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="site-header">
   <nav class="shell nav-inner" aria-label="Site">
     <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="26" height="26">OmniSyntax</a>
     <div class="nav-links">
+      <a class="nav-section" href="#findings">Findings</a>
       <a class="nav-section" href="#abstract">Abstract</a>
       <a class="nav-section" href="#method">Method</a>
       <a class="nav-section" href="#benchmark">Benchmark</a>
@@ -99,6 +100,7 @@
   <div class="chapter-inner shell">
     <a class="chapter-brand" href="#top"><img src="assets/favicon.svg" alt="" width="20" height="20">OmniSyntax</a>
     <div class="chapter-links">
+      <a href="#findings">Findings</a>
       <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
       <a href="#benchmark">Benchmark</a>
@@ -111,6 +113,23 @@
 </nav>
 
 <main>
+<section class="section" id="findings" aria-labelledby="findings-title">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Highlights</p>
+        <h2 id="findings-title">Four findings</h2>
+      </div>
+    </div>
+    <ol class="takeaways">
+      <li class="takeaway"><span class="contrib-n">01</span><span><strong>OmniSyntax unlocks perception without a native modality encoder</strong>, enabling language models to reason over modalities such as audio and video that they cannot ingest directly.</span></li>
+      <li class="takeaway"><span class="contrib-n">02</span><span><strong>A unified code representation improves cross-modal fusion</strong>, letting decoders combine spatial, temporal, and acoustic evidence in one shared text space across question answering and closed-loop robot control.</span></li>
+      <li class="takeaway"><span class="contrib-n">03</span><span><strong>Code serves as a universal representation across decoders</strong>, transferring directly across models so any decoder can read code written by another encoder without training or adaptation.</span></li>
+      <li class="takeaway"><span class="contrib-n">04</span><span><strong>Encoding and decoding capabilities do not necessarily align</strong>, making decoupling the encoder from the decoder effective for pairing a strong code writer with a strong reader.</span></li>
+    </ol>
+  </div>
+</section>
+
 <section class="section" id="abstract" aria-labelledby="abstract-title">
   <div class="shell">
     <div class="section-head">
