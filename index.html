@@ -170,7 +170,7 @@
         <p class="eyebrow">Benchmark</p>
         <h2 id="benchmark-title">OmniRead</h2>
       </div>
-      <p>OmniRead measures how much information a decoder can recover from code written without access to the question. Its two tracks test complementary abilities: <strong>Single Modality</strong> asks whether code preserves information about one input across nine benchmarks and 850 questions, while <strong>Modality Fusion</strong> asks whether a unified representation helps combine evidence across inputs on five benchmarks and 324 instances. We vary the encoder and decoder independently across all 16 pairs and weight both tracks equally.</p>
+      <p>OmniRead evaluates 16 encoder&ndash;decoder pairs across two equally weighted tracks: nine single-modality benchmarks and five modality-fusion tasks.</p>
     </div>
 
     <div class="bench-two">
@@ -229,7 +229,6 @@
         <p class="eyebrow">Experiments</p>
         <h2 id="results-title">Results</h2>
       </div>
-      <p>We evaluate GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both roles at medium reasoning effort, yielding 16 encoder&ndash;decoder pairs. Each final submission is replayed in a fresh sandbox without the observation, and failed replays count as missing. Across all pairs, overall OmniRead scores average 61.7 and peak at 67.8 when Argon reads Fable&rsquo;s code, reaching 79.7 on single modality and 55.8 on modality fusion. Among the four models, only Argon natively accepts the raw inputs of all five fusion benchmarks, scoring 50.2 on the original media.</p>
     </div>
 
     <div class="results-stack">
@@ -287,7 +286,6 @@
         <p class="eyebrow">Analysis</p>
         <h2 id="ablations-title">Ablations</h2>
       </div>
-      <p>With GPT-6-Astra fixed as the decoder, four controlled studies examine which acoustic analyses audio encoding needs, compare reading code directly against viewing its rendered replay, test modality transfer from multi-view images to a 3D scene, and measure how oracle scene geometry bounds closed-loop robot control.</p>
     </div>
     <div class="table-grid">
       <div class="ablation">
@@ -364,7 +362,6 @@
         <p class="eyebrow">Qualitative</p>
         <h2 id="examples-title">Examples</h2>
       </div>
-      <p>Examples span both OmniRead tracks: all nine single-modality benchmarks across five modality groups and all five modality-fusion tasks. Each card presents the original input alongside its source-free replay, the recorded answers of all four decoders next to the gold answer, and an expandable code excerpt. Click any image to zoom; decoders read the code text only, while replays are rendered for visual inspection.</p>
     </div>
     <div class="ex-tracks tablist tablist-lg" role="tablist" aria-label="Example components" id="ex-tabs">
       <div class="ex-track-row">
