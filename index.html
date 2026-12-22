@@ -18,7 +18,7 @@
 <link rel="preload" as="image" href="assets/examples/avi/avi-021.webp" imagesrcset="assets/examples/avi/avi-021-800w.webp 800w, assets/examples/avi/avi-021.webp 1024w" imagesizes="(max-width: 720px) 90vw, 400px">
 <script defer src="assets/js/site.js?v=20261222b"></script>
 <script defer src="assets/figs/figs.js?v=20261222b"></script>
-<script defer src="assets/js/figures.js?v=20261222b"></script>
+<script defer src="assets/js/figures.js?v=20261222c"></script>
 <script defer src="assets/js/zoom.js?v=20261222b"></script>
 </head>
 <body>
@@ -135,92 +135,29 @@
         <p class="eyebrow">How it works</p>
         <h2 id="method-title">Method</h2>
       </div>
-      <p>In OmniSyntax, the encoder and decoder exchange code rather than model-specific latent features. The encoder <i>E<sub>m</sub></i> is a coding agent that inspects an observation with modality-specific tools, executes its drafts with a deterministic executor <i>R<sub>m</sub></i>, compares the reconstruction against the source, and revises the code without seeing the downstream question. After independent replay without the source, any language-model decoder <i>D</i> reads the tokenized code directly alongside the query, with no alignment training or raw media input.</p>
+      <p>Without seeing the downstream question, a coding agent acts as the encoder: it inspects an input, executes its drafts, compares the rendered output with the source, and revises the code until verified by source-free replay. Any language model then acts as the decoder, reading code from one or multiple modalities as plain text to answer questions, localize events, or control a robot.</p>
     </div>
 
-    <figure class="figure ov-figure" data-anim="overview">
-      <template class="af-tpl">
-        <div class="ov ov-hg">
-          <section class="ov-p ov-m" data-from="0" data-s="0">
-            <h4 class="ov-col-h">1. Raw Modalities</h4>
-            <p class="ov-sub"><i>x<sub>m</sub></i>, task-blind</p>
-            <ul class="ov-mods">
-              <li style="--k:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l2-6 3 12 3-14 3 12 2-6 2 2h4"/></svg>Audio</li>
-              <li style="--k:1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Video</li>
-              <li style="--k:2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 17l6-6 4 4 3-3 7 7"/></svg>Image, table</li>
-              <li style="--k:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D scan</li>
-              <li style="--k:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22h10M10 22v-7l5-6 5 3"/><circle cx="10" cy="15" r="1.6"/><circle cx="15" cy="9" r="1.6"/></svg>Robot scene</li>
-            </ul>
-          </section>
-          <section class="ov-p ov-e" data-from="1" data-s="1">
-            <h4 class="ov-col-h">2. Encoder <i>E<sub>m</sub></i></h4>
-            <p class="ov-sub">coding agent + toolbox <i>T<sub>m</sub></i> in sandbox</p>
-            <div class="ov-hg-steps">
-              <div class="ov-hg-step" data-s="2 5"><b>1. Write code</b><span>draft <i>p<sub>t</sub></i></span></div>
-              <div class="ov-hg-step" data-s="3 5"><b>2. Execute <i>R<sub>m</sub></i></b><span><i>x&#770;<sub>t</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>t</sub></i>)</span></div>
-              <div class="ov-hg-step s3" data-s="4 5"><b>3. Compare &amp; revise</b><span><i>x<sub>m</sub></i> vs. <i>x&#770;<sub>t</sub></i></span></div>
-            </div>
-            <p class="ov-foot">replay check without <i>x<sub>m</sub></i>: <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>)</p>
-          </section>
-          <section class="ov-p ov-c" data-from="6" data-s="6">
-            <h4 class="ov-col-h">3. Code <i>p<sub>m</sub></i><sup>*</sup></h4>
-            <p class="ov-sub"><i>z</i> &isin; <i>V</i><sup>*</sup>, plain text</p>
-            <div class="ov-code" aria-hidden="true">
-              <span style="--k:0"><b class="c0" style="--w:54%"></b></span>
-              <span style="--k:1"><b class="c1" style="--w:12%"></b><b class="c0" style="--w:28%"></b><b class="c2" style="--w:18%"></b></span>
-              <span style="--k:2"><b class="c0" style="--w:18%"></b><b class="c3" style="--w:36%"></b></span>
-              <span style="--k:3"><b class="c1" style="--w:10%"></b><b class="c0" style="--w:20%"></b><b class="c2" style="--w:22%"></b></span>
-              <span style="--k:4"><b class="c4" style="--w:42%"></b></span>
-            </div>
-            <ul class="ov-hg-badges">
-              <li>Inspectable</li>
-              <li>Unified</li>
-              <li>Universal</li>
-            </ul>
-          </section>
-          <section class="ov-p ov-d" data-from="7" data-s="7">
-            <div>
-              <h4 class="ov-col-h">4. Decoder <i>D</i></h4>
-              <p class="ov-sub">language model</p>
-            </div>
-            <div class="ov-hg-stack">
-              <div class="ov-hg-chip">Code <i>z</i> + Query <i>q</i></div>
-              <div class="ov-hg-chip"><b><i>y</i> = <i>D</i>(<i>z</i>, <i>q</i>)</b></div>
-            </div>
-            <p class="ov-sub">no raw media or renders</p>
-          </section>
-          <section class="ov-p ov-t" data-from="8" data-s="8">
-            <div>
-              <h4 class="ov-col-h">5. Tasks</h4>
-              <p class="ov-sub">output <i>y</i></p>
-            </div>
-            <ul class="ov-hg-tasks">
-              <li>Question Answering</li>
-              <li>Moment Retrieval</li>
-              <li>Robot Control</li>
-            </ul>
-          </section>
-        </div>
-      </template>
-      <a href="assets/img/overview.webp"><img src="assets/img/overview.webp" width="2400" height="776" loading="lazy" decoding="async" alt="Overview of OmniSyntax: raw observations across audio, video, image or table, 3D scan, and robot scene are encoded by coding agent E_m through an iterative write, execute, and compare loop into verified code p_m* (inspectable, unified, universal), which decoder D reads with query q to solve question answering, moment retrieval, and robot control."></a>
-      <figcaption><b>Overview of OmniSyntax.</b> The encoder <i>E<sub>m</sub></i> inspects the observation <i>x<sub>m</sub></i>, writes code, and compares the executor&rsquo;s output with the original. After source-free replay, the decoder <i>D</i> reads the frozen code as text and uses the question or instruction <i>q</i> to produce the output <i>y</i>. The code is inspectable, unified across modalities, and universal across the decoders we evaluate.</figcaption>
+    <figure class="figure figure-card">
+      <a href="assets/img/overview.webp"><img src="assets/img/overview.webp" width="2400" height="776" loading="lazy" decoding="async" alt="Overview of OmniSyntax: raw observations across audio, video, image or table, 3D scan, and robot scene are encoded by a coding agent through an iterative write, execute, and compare loop into verified code, which a language-model decoder reads with the query to solve question answering, moment retrieval, and robot control."></a>
+      <figcaption><b>Overview of OmniSyntax.</b> The encoder inspects the observation, writes and executes code, and refines it against the original input. After source-free replay verification, the decoder reads the frozen code as plain text together with the query to produce the task output.</figcaption>
     </figure>
 
     <div class="props-grid">
       <div class="prop-card">
         <span class="prop-k">01 &middot; Inspectable</span>
         <h3>Explicit quantities &amp; verified replay</h3>
-        <p>Variables expose object poses, layouts, and sound onset times in plain text, while deterministic replay <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>) without the source verifies what was captured.</p>
+        <p>Variables expose object poses, layouts, and sound timings in plain text, while source-free replay verifies what the code captured.</p>
       </div>
       <div class="prop-card">
         <span class="prop-k">02 &middot; Unified</span>
         <h3>Shared vocabulary across modalities</h3>
-        <p>A single text vocabulary maps code from images, tables, 3D scans, audio, video, and robot states into one context <i>z</i> &isin; <i>V</i><sup>*</sup> for cross-modal reasoning.</p>
+        <p>A single text vocabulary places images, tables, 3D scans, audio, video, and robot states into one context for cross-modal reasoning.</p>
       </div>
       <div class="prop-card">
         <span class="prop-k">03 &middot; Universal</span>
         <h3>Zero-shot transfer across models</h3>
-        <p>Once an encoder writes code for an observation, different decoders read it unchanged with their own tokenizers, even without a native encoder for that modality.</p>
+        <p>Any language decoder can read code written by another model without alignment training or a native encoder for that modality.</p>
       </div>
     </div>
 
@@ -376,10 +313,10 @@
       </div>
       <div class="ablation">
         <h3>Code versus replay</h3>
-        <p>Code keeps numerical parameters directly inspectable and unifies heterogeneous inputs in one shared text space. Evaluating GPT-6-Astra on the exact same visual code versus its rendered replay <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>) shows code outperforms replay on four of five tasks, led by a 20.9-point advantage on Ditto.</p>
+        <p>Code keeps numerical parameters directly inspectable and unifies heterogeneous inputs in one shared text space. Evaluating GPT-6-Astra on the exact same visual code versus its rendered replay shows code outperforms replay on four of five tasks, led by a 20.9-point advantage on Ditto.</p>
         <div class="table-wrap" role="region" aria-labelledby="replay-cap" tabindex="0">
           <table>
-            <caption id="replay-cap"><b>Code versus replay.</b> GPT-6-Astra receives original visual inputs, code text, or rendered replay <i>x&#770;<sub>m</sub></i> = <i>R<sub>m</sub></i>(<i>p<sub>m</sub></i><sup>*</sup>), with audio withheld on ICQ and JointAV across all three columns.</caption>
+            <caption id="replay-cap"><b>Code versus replay.</b> GPT-6-Astra receives original visual inputs, code text, or rendered replay, with audio withheld on ICQ and JointAV across all three columns.</caption>
             <thead><tr><th class="left" scope="col">Benchmark</th><th scope="col">Original</th><th scope="col">Code</th><th scope="col">Replay</th></tr></thead>
             <tbody>
               <tr><th scope="row">ICQ (no audio)</th><td class="best">48.0</td><td>40.0</td><td class="best">48.0</td></tr>

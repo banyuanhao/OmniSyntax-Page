@@ -240,66 +240,47 @@
 
   function buildModalities(stage, lead) {
     var items = D.modalities;
-    var cur = 0;
+    var kicker = $(".af-kicker", lead);
+    if (kicker) kicker.textContent = "Modality";
     var head = el("div", { cls: "mods-head mods-head-3", "aria-hidden": "true" }, [
       el("span", { text: "Source" }),
       el("span", { text: "Code (excerpt)" }),
       el("span", { text: "Replay (no source)" })
     ]);
     var slot = el("div", { cls: "mods-slot" });
-    var box = el("div", { cls: "mods mods-compact" }, [head, slot]);
+    var box = el("div", { cls: "mods mods-compact full" }, [head, slot]);
     stage.appendChild(box);
 
-    var articles = [], codes = [];
-    items.forEach(function (m) {
+    var articles = items.map(function (m) {
       var code = codeBlock(m.code, "mc-code");
-      codes.push(code);
-      var art = el("article", { cls: "mr mr-single k-" + m.kind, "aria-label": m.name }, [
-        el("div", { cls: "mr-pane orig", "data-from": "1" }, [stack(m.orig, m.kind, m.name + " source")]),
-        el("div", { cls: "mr-pane prog", "data-from": "2" }, [
+      return el("article", { cls: "mr mr-single k-" + m.kind, "aria-label": m.name }, [
+        el("div", { cls: "mr-pane orig on" }, [stack(m.orig, m.kind, m.name + " source")]),
+        el("div", { cls: "mr-pane prog on" }, [
           el("p", { cls: "mr-lang" }, [m.lang, el("b", { text: m.size })]), code]),
-        el("div", { cls: "mr-pane rep", "data-from": "3" }, [stack(m.rep, m.kind, m.name + " replay rendered from code without the source")])
+        el("div", { cls: "mr-pane rep on" }, [stack(m.rep, m.kind, m.name + " replay rendered from code without the source")])
       ]);
-      articles.push(art);
     });
 
-    var player = new Player({
-      onStep: function (i) {
-        setStage(box, i, i === 4);
-        typing(codes[cur], i === 2);
-      },
-      onEnd: function () { show((cur + 1) % items.length, false); }
-    });
+    var player = new Player({ onStep: function () {}, onEnd: function () {} });
+    player.paused = true;
+    player.done = true;
 
     var tabBtns = items.map(function (m, idx) {
       var b = el("button", { type: "button", cls: "mods-tab", text: m.name });
-      b.addEventListener("click", function () { pauseFor(player); show(idx, true); });
+      b.addEventListener("click", function () { show(idx); });
       return b;
     });
     lead.appendChild(el("div", { cls: "mods-tabs", role: "group", "aria-label": "Modality" }, tabBtns));
 
-    function stepsFor(idx) {
-      return [{ dur: 350 }, { dur: 950 }, { dur: codes[idx]._dur + 350 }, { dur: 1200 }, { dur: 3800 }];
-    }
-    function show(idx, manual) {
-      cur = idx;
+    function show(idx) {
       tabBtns.forEach(function (b, j) {
         if (j === idx) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
       });
       empty(slot);
       slot.appendChild(articles[idx]);
-      if (manual) {
-        typing(codes[idx], false);
-        setStage(box, 4, true);
-      } else {
-        player.load(stepsFor(idx), 0);
-      }
     }
-    if (motion) show(0, false); else show(0, true);
-    return {
-      player: player,
-      resume: function () { show(cur, false); }
-    };
+    show(0);
+    return { player: player, noPlay: true };
   }
 
   /* =====================================================================================
