@@ -265,6 +265,7 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
 .table-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .ablation { display: flex; flex-direction: column; min-width: 0; padding: 22px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
 .ablation > h3 { margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 650; letter-spacing: -.01em; }
+.ablation > h3 + .table-wrap { margin-top: 8px; }
 .ablation > p { flex: 1; margin: 0 0 16px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
 .ablation .table-wrap { box-shadow: none; }
 .mods-figure { margin-top: 44px; }
