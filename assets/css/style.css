@@ -919,8 +919,9 @@ html.lb-open { overflow: hidden; }
    Expanded 14-benchmark / 4-model layout: Hourglass Overview, 3-Property Strip,
    Two-Track OmniRead Cards, Interactive 3-Panel OmniRead Matrix, Results Figures & Tabs
    ===================================================================================== */
-.props-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 28px 0 36px; }
-.prop-card { padding: 18px 20px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+.props-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 24px; }
+.prop-card { padding: 14px 18px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+.mods-figure { margin-top: 24px; }
 .prop-card .prop-k { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 3px; background: var(--accent-tint); color: var(--accent-dark); font: 600 11.5px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .prop-card h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
 .prop-card p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.58; }
