@@ -262,7 +262,7 @@ table.ca th.solver { vertical-align: top; border-right: 1px solid var(--rule); b
 /* one line from 900 px up: the sentence measures ~71.5 em in Inter */
 .table-note.one-line { max-width: none; }
 @media (min-width: 900px) { .table-note.one-line { font-size: min(13.5px, 1.2vw); white-space: nowrap; } }
-.table-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.table-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .ablation { display: flex; flex-direction: column; min-width: 0; padding: 22px; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
 .ablation > h3 { margin: 0 0 6px; font-size: var(--fs-lg); font-weight: 650; letter-spacing: -.01em; }
 .ablation > h3 + .table-wrap { margin-top: 8px; }
