@@ -1,6 +1,6 @@
 # OmniSyntax project page
 
-Static project page for the paper **OmniSyntax: Code as a Unified Multimodal Representation for Agents**.
+Static project page for the paper **OmniSyntax: Code as a Multimodal Representation for Agents**.
 Plain HTML, CSS, and JavaScript with no build step, ready for GitHub Pages with `.nojekyll` included.
 
 ## Preview locally
@@ -17,7 +17,7 @@ Opening `index.html` directly from disk also works.
 The page mirrors the finalized 14-benchmark, 4-model paper across GPT-6-Astra, Claude Fable 5.2, Claude Opus 5.5, and Gemini 4 Argon in both encoder and decoder roles:
 
 - **Overview & Key Results**: two core contributions (`OmniSyntax` and `OmniRead`) and four headline findings across all 16 encoder–decoder pairs.
-- **Abstract & Method**: encoder–decoder formulation contrasting standard MLLM latent features with plain-text code, the three core properties of code (Inspectable, Unified, Universal), the animated 5-stage hourglass pipeline (`overview.webp`), the five modality instantiations table, and the animated multi-modality reconstruction figure (`modalities.webp`).
+- **Method**: encoder–decoder formulation, the three core properties of code (Inspectable, Composable, Universal), and the multi-modality reconstruction viewer (`modalities.webp`).
 - **Benchmark (`OmniRead`)**: two equally weighted tracks totaling 14 benchmarks and 1,174 evaluation instances:
   - *Single Modality* (9 benchmarks, 850 items): `I` (`GQA`, `TextVQA`, `MMBench`), `T` (`WTQ`, `TabFact`, `HiTab`), `3D` (`ScanQA`), `A` (`MMAU`), and `V` (`MVBench`).
   - *Modality Fusion* (5 benchmarks, 324 items): `A+V+I` (`ICQ-Highlight`), `A+V` (`JointAVBench`), `I+T` (`MultiModalQA`), `I+3D` (`MSQA`), and `I+R` (`Ditto-Bench`).
