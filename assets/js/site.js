@@ -256,7 +256,7 @@
       var img = $("img", origMedia);
       if (!(first && img && img.getAttribute("src") === s.orig.src)) swapOriginal(mediaNode(s.orig, "Original input: " + s.task));
       setBackdrop(s);
-      repNode = mediaNode(s.rep, "Replay rendered from the program without the source: " + s.task);
+      repNode = mediaNode(s.rep, "Replay rendered from the code without the source: " + s.task);
       if (full) {
         elapsed = T_REVEAL;
         buildCode(s, true);
@@ -597,12 +597,12 @@
         origNode
       ]);
       var repSec = el("section", { cls: "ex-sec ex-pane rep" }, [
-        el("h4", null, ["Program replay", el("span", { cls: "in", text: "rendered from code" })])
+        el("h4", null, ["Code replay", el("span", { cls: "in", text: "rendered without source" })])
       ]);
       var repSlot = el("div", { cls: "ex-slot-rep" });
       var repFlat = el("div", { cls: "ex-rep-flat" });
       var meshSlot = s3 && reps.some(function (r) { return r.glb; }) ? slot3d("Interactive Blender replay",
-        "Interactive Blender replay mesh (decoders read the program text, not this render).") : null;
+        "Interactive Blender replay mesh (decoders read the code text, not this render).") : null;
       if (meshSlot) repSlot.appendChild(meshSlot.node);
       repSlot.appendChild(repFlat);
 
@@ -623,17 +623,17 @@
             nodes.push(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
             nodes.push(codeBlock(f.text));
           });
-          else nodes.push(el("p", { cls: "ex-note", text: "No program excerpt included for this encoder." }));
+          else nodes.push(el("p", { cls: "ex-note", text: "No code excerpt included for this encoder." }));
           codeSlot.replaceChildren.apply(codeSlot, nodes);
-          codeHead.textContent = "Program excerpt · by " + reps[k].by;
+          codeHead.textContent = "Code excerpt · by " + reps[k].by;
         };
-        var codeHead = el("summary", { text: "Program excerpt" });
+        var codeHead = el("summary", { text: "Code excerpt" });
         var swNode = reps.length > 1
-          ? switcher("Program by", reps.map(function (r) { return r.by; }), showRep, start)
-          : el("p", { cls: "ex-by-one", text: "Program by " + reps[0].by });
+          ? switcher("Code by", reps.map(function (r) { return r.by; }), showRep, start)
+          : el("p", { cls: "ex-by-one", text: "Code by " + reps[0].by });
         toolbar = el("div", { cls: "ex-toolbar" }, [
           swNode,
-          el("span", { cls: "ex-toolbar-note", text: "Decoders read program text only; replays are shown for visual check." })
+          el("span", { cls: "ex-toolbar-note", text: "Decoders read code text only; replays are shown for visual check." })
         ]);
         repSec.appendChild(repSlot);
         showRep(start);
@@ -670,13 +670,13 @@
       if (files.length) {
         var box = el("div", { cls: "ex-code" });
         files.forEach(function (c) {
-          box.appendChild(el("h5", { text: "Program by " + c.by }));
+          box.appendChild(el("h5", { text: "Code by " + c.by }));
           c.files.forEach(function (f) {
             box.appendChild(el("p", { cls: "fname" }, [f.name + " ", el("span", { text: f.stats ? "(" + f.stats + ", excerpt)" : "(excerpt)" })]));
             box.appendChild(codeBlock(f.text));
           });
         });
-        card.appendChild(el("details", { cls: "ex-code-wrap", open: true }, [el("summary", { text: "Program excerpts" }), box]));
+        card.appendChild(el("details", { cls: "ex-code-wrap", open: true }, [el("summary", { text: "Code excerpts" }), box]));
       }
     }
 

@@ -198,10 +198,10 @@
       "Iterative revision loop (step 2): deterministic executor Rₘ renders x̂ₜ = Rₘ(pₜ),",
       "Iterative revision loop (step 3): Eₘ compares source xₘ against x̂ₜ,",
       "and revises pₜ across iterations until it accepts the draft or exhausts its budget.",
-      "3. Code-as-a-Representation: frozen program pₘ* is verified by source-free replay and tokenized to z ∈ V* (inspectable, unified, universal).",
-      "4. Decoder D: reads program tokens z together with query q to compute y = D(z, q) without raw media or renders.",
+      "3. Code-as-a-Representation: frozen code pₘ* is verified by source-free replay and tokenized to z ∈ V* (inspectable, composable, universal).",
+      "4. Decoder D: reads code tokens z together with query q to compute y = D(z, q) without raw media or renders.",
       "5. Tasks: outputs answers, temporal intervals, or closed-loop robot actions y.",
-      "Overview of OmniSyntax: Raw Modalities → Encoder Eₘ → Code pₘ* (Inspectable · Unified · Universal) → Decoder D → Tasks."
+      "Overview of OmniSyntax: Raw Modalities → Encoder Eₘ → Code pₘ* (Inspectable · Composable · Universal) → Decoder D → Tasks."
     ];
     var DUR = [1700, 1600, 1100, 1100, 1100, 1500, 2400, 2200, 2000, 3800];
     var steps = DUR.map(function (d) { return { dur: d }; });
@@ -256,7 +256,7 @@
       return el("article", { cls: "mr mr-single k-" + m.kind, "aria-label": m.name }, [
         el("div", { cls: "mr-pane orig on" }, [stack(m.orig, m.kind, m.name + " source")]),
         el("div", { cls: "mr-pane prog on" }, [
-          el("p", { cls: "mr-lang" }, [m.lang, el("b", { text: m.size })]), code]),
+          el("p", { cls: "mr-lang" }, [m.lang, el("b", { text: m.size.replace(/^program:/, "code:") })]), code]),
         el("div", { cls: "mr-pane rep on" }, [stack(m.rep, m.kind, m.name + " replay rendered from code without the source")])
       ]);
     });
@@ -348,8 +348,8 @@
           var t = (v - lo) / Math.max(hi - lo, 1e-6);
           var dark = !isMeanRow && t > 0.58;
           var msg = isMeanRow
-            ? "Mean score of programs encoded by " + O.models[c] + " across all four decoders (" + P.title.slice(4) + "): " + v.toFixed(1) + "."
-            : O.models[r] + " (decoder) reading programs encoded by " + O.models[c] + " (" + P.title.slice(4) + "): " + v.toFixed(1) + (isBest ? " — best encoder for this decoder." : ".");
+            ? "Mean score of code encoded by " + O.models[c] + " across all four decoders (" + P.title.slice(4) + "): " + v.toFixed(1) + "."
+            : O.models[r] + " (decoder) reading code encoded by " + O.models[c] + " (" + P.title.slice(4) + "): " + v.toFixed(1) + (isBest ? " — best encoder for this decoder." : ".");
           var btn = el("button", { type: "button",
             cls: "omx-cell" + (isMeanRow ? " mean" : "") + (isBest ? " best" : "") + (dark ? " dark" : ""),
             "aria-label": msg,
