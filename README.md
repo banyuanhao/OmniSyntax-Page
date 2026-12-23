@@ -21,7 +21,7 @@ The page mirrors the finalized 14-benchmark, 4-model paper across GPT-6-Astra, C
 - **Benchmark (`OmniRead`)**: two equally weighted tracks totaling 14 benchmarks and 1,174 evaluation instances:
   - *Single Modality* (9 benchmarks, 850 items): `I` (`GQA`, `TextVQA`, `MMBench`), `T` (`WTQ`, `TabFact`, `HiTab`), `3D` (`ScanQA`), `A` (`MMAU`), and `V` (`MVBench`).
   - *Modality Fusion* (5 benchmarks, 324 items): `A+V+I` (`ICQ-Highlight`), `A+V` (`JointAVBench`), `I+T` (`MultiModalQA`), `I+3D` (`MSQA`), and `I+R` (`Ditto-Bench`).
-- **Results**: interactive 3-panel 4×4 encoder–decoder heatmap (`omniread.webp`), per-benchmark grouped bar charts across all 14 tasks (`benchmarks.webp`), and zero-shot cross-decoder transfer plot (`transfer.webp`).
+- **Results**: interactive 3-panel 4×4 encoder–decoder heatmap (`omniread.webp`), per-benchmark stem plots from the question-only score across all 14 tasks (`benchmarks.webp`), and zero-shot cross-decoder transfer plot (`transfer.webp`).
 - **Qualitative Examples**: two-track 10-tab viewer (`img`, `tbl`, `scan`, `aud`, `vid` for Single Modality and `avi`, `av`, `it`, `i3d`, `ir` for Modality Fusion) showing side-by-side original inputs, source-free replays, all four decoders' answers, and expandable code excerpts.
 - **Ablations**: two controlled studies with GPT-6-Astra as decoder: reading code versus viewing rendered replays, and multi-view to 3D modality transfer on `MMSI-Bench`.
 
