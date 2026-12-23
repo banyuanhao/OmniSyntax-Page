@@ -29,6 +29,7 @@ The page mirrors the finalized 14-benchmark, 4-model paper across GPT-6-Astra, C
 
 ```
 index.html                        the page
+omnisyntax.pdf                    the paper, built with pdfLaTeX from main_arxiv.tex
 assets/css/style.css              styles
 assets/js/site.js                 hero showcase, scroll reveal, count-up, tabs, example viewer, BibTeX copy
 assets/js/figures.js              animated versions of the paper's figures
