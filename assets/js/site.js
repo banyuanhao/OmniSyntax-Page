@@ -697,7 +697,7 @@
     if (loading[comp]) { loading[comp].push(done); return; }
     loading[comp] = [done];
     var s = document.createElement("script");
-    s.src = "assets/examples/data/" + comp + ".js?v=20261222b";
+    s.src = "assets/examples/data/" + comp + ".js?v=20261223a";
     s.async = true;
     var finish = function (ok) { var cbs = loading[comp]; loading[comp] = null; cbs.forEach(function (cb) { cb(ok); }); };
     s.onload = function () { finish(!!(window.OMNI_EXAMPLES && window.OMNI_EXAMPLES[comp])); };

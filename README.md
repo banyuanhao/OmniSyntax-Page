@@ -22,8 +22,8 @@ The page mirrors the finalized 14-benchmark, 4-model paper across GPT-6-Astra, C
   - *Single Modality* (9 benchmarks, 850 items): `I` (`GQA`, `TextVQA`, `MMBench`), `T` (`WTQ`, `TabFact`, `HiTab`), `3D` (`ScanQA`), `A` (`MMAU`), and `V` (`MVBench`).
   - *Modality Fusion* (5 benchmarks, 324 items): `A+V+I` (`ICQ-Highlight`), `A+V` (`JointAVBench`), `I+T` (`MultiModalQA`), `I+3D` (`MSQA`), and `I+R` (`Ditto-Bench`).
 - **Results**: interactive 3-panel 4×4 encoder–decoder heatmap (`omniread.webp`), per-benchmark grouped bar charts across all 14 tasks (`benchmarks.webp`), and zero-shot cross-decoder transfer plot (`transfer.webp`).
-- **Ablations**: four controlled studies with GPT-6-Astra as decoder covering cumulative audio analyses, reading code versus viewing rendered replays, multi-view to 3D modality transfer on `MMSI-Bench`, and closed-loop robot control with simulator oracle geometry.
 - **Qualitative Examples**: two-track 10-tab viewer (`img`, `tbl`, `scan`, `aud`, `vid` for Single Modality and `avi`, `av`, `it`, `i3d`, `ir` for Modality Fusion) showing side-by-side original inputs, source-free replays, all four decoders' answers, and expandable code excerpts.
+- **Ablations**: two controlled studies with GPT-6-Astra as decoder: reading code versus viewing rendered replays, and multi-view to 3D modality transfer on `MMSI-Bench`.
 
 ## Layout
 
@@ -77,5 +77,5 @@ Inter is loaded from Google Fonts with system sans-serif and monospace fallbacks
   ```
   Rebuilds `assets/figs/figs.js` and panel WebP assets from the figure PDFs (using `.cache/figs_hd/` panels when present).
 - **Building qualitative examples**:
-  - `scripts/build_single_examples.py` exports curated single-modality examples from finished OmniRead runs into `assets/examples/data/{img,tbl,scan,aud,vid}.js` and `assets/examples/{img,tbl,scan,scan3d,aud,vid}/` with zero model calls, covering all nine single-modality benchmarks across all four encoders and four decoders.
+  - `scripts/build_single_examples.py` exports curated single-modality examples from finished OmniRead runs into `assets/examples/data/{img,tbl,scan,aud,vid}.js` and `assets/examples/{img,tbl,scan,scan3d,aud,vid}/` with zero model calls, covering all nine single-modality benchmarks across all four encoders and four decoders. The MMAU examples come from the paper's 100 sound and music questions; `scripts/collect_mmau_cells.py` collects their answers and file paths first.
   - `scripts/build_i3d3d.py` exports source-free Blender replay `.glb` meshes for `MSQA` into `assets/examples/i3d3d/` and links camera bounds into `assets/examples/data/i3d.js`.

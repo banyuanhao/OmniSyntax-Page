@@ -10,7 +10,7 @@ Covers all nine single-modality benchmarks across all four encoders and four dec
   - Image (I):  GQA (c1), TextVQA (muradin bundle), MMBench (muradin bundle)
   - Table (T):  WTQ (c1), TabFact (muradin bundle), HiTab (muradin bundle)
   - 3D (3D):    ScanQA (c1, fixed projections + interactive Blender replay .glb; zero raw scan data)
-  - Audio (A):  MMAU (c1, sound / music / speech; shared-axis log-mel spectrograms + .m4a audio)
+  - Audio (A):  MMAU (100 questions, sound / music; shared-axis log-mel spectrograms + .m4a audio)
   - Video (V):  MVBench (c1, temporal subtasks; silent clips + 4DCode Blender .mp4 replays)
 """
 from __future__ import annotations
@@ -796,99 +796,63 @@ def build_scan_examples() -> list[dict]:
 
 
 # ==============================================================================
-# 4. AUDIO (MMAU from c1 — sound, music, speech)
+# 4. AUDIO (MMAU: the paper's 50 sound + 50 music questions; speech questions are excluded)
 # ==============================================================================
+MMAU_STAGE = PAGE / ".cache" / "mmau_nonspeech"  # cells.json (collect_mmau_cells.py) + <clip>/{source.wav,<model>.wav,<model>.py}
+# Correct answers out of 100 per (decoder, encoder) in the paper's MMAU column; the examples must come from the same runs.
+MMAU_PAPER = {"opus": (78, 74, 81, 77), "astra": (79, 71, 81, 78), "argon": (78, 69, 81, 77), "fable": (76, 79, 82, 75)}
+
+
+def mmau_picks(rows: list[dict]) -> list[tuple]:
+    """2 clips most non-audio pairs get right + 1 hard clip (2-7 of 16 pairs) for each of sound and music."""
+    for s in SOLVER_ORDER:
+        got = tuple(sum(r["cells"][f"{s}|{e}"]["ok"] for r in rows) for e in SOLVER_ORDER)
+        assert got == MMAU_PAPER[s], (s, got)
+    assert sum(r["cells"]["argon|orig"]["ok"] for r in rows) == 84
+    picks = []
+    for cat in ("sound", "music"):
+        scored = []
+        for r in rows:
+            if r["task"] != cat:
+                continue
+            c = r["cells"]
+            oks = sum(c[f"{s}|{e}"]["ok"] for s in SOLVER_ORDER for e in SOLVER_ORDER)
+            deaf = ("opus", "astra", "fable")
+            scored.append((sum(c[f"{s}|{e}"]["ok"] for s in deaf for e in deaf), oks, r["clip"]))
+        scored.sort(reverse=True)
+        picks += [(iid, f"Non-audio decoders right ({oks}/16 pairs)", ("fable", "opus")) for _, oks, iid in scored[:2]]
+        low = [x for x in reversed(scored) if 2 <= x[1] <= 7]
+        if low:
+            picks.append((low[0][2], f"Challenging clip ({low[0][1]}/16 pairs)", ("argon", "fable")))
+    return picks
+
+
 def build_audio_examples() -> list[dict]:
+    rows = json.loads((MMAU_STAGE / "cells.json").read_text())
+    by = {r["clip"]: r for r in rows}
+    picks = mmau_picks(rows)
+    for iid, _, _ in picks:  # stop before touching the published files
+        for f in ["source.wav"] + [f"{m}.{x}" for m in MODELS for x in ("wav", "py")]:
+            assert (MMAU_STAGE / iid / f).is_file(), f"{iid}/{f} is not staged"
     out_dir = EX_OUT / "aud"
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    mmau_data = OMNI / "data/sm5_v1/mmau"
-    mmau_runs = OMNI / "resources/runs/fable52_matrix_v1/sm5/mmau"
-    items = {x["id"]: x for x in map(json.loads, (mmau_data / "items.jsonl").read_text().splitlines())}
-    golds = {x["id"]: x for x in map(json.loads, (mmau_data / "gold.jsonl").read_text().splitlines())}
-
-    enc_dirs = {
-        "argon": [mmau_runs / "encode_argon_cho"],
-        "opus": [mmau_runs / "encode_opus_justin"],
-        "astra": [mmau_runs / "encode_astra_sA_cho", mmau_runs / "encode_astra_sB_justin"],
-        "fable": [mmau_runs / "encode_fable_sA_cho", mmau_runs / "encode_fable_sB_justin"],
-    }
-    enc_map = {m: {} for m in MODELS}
-    for m, dlist in enc_dirs.items():
-        for d in dlist:
-            rc = d / "recon"
-            if not rc.is_dir():
-                continue
-            for udir in rc.iterdir():
-                rj = udir / "result.json"
-                if not rj.is_file():
-                    continue
-                r = json.loads(rj.read_text())
-                if r.get("replay") != "confirmed" or not r.get("program"):
-                    continue
-                prog_py = Path(r["program"])
-                rwav = prog_py.parent.parent / "render" / "reconstruction.wav"
-                if prog_py.is_file() and rwav.is_file():
-                    enc_map[m][r["item"]] = (prog_py, rwav)
-
-    sol_map = {(s, inp): {} for s in SOLVER_ORDER for inp in MODELS}
-    for s in SOLVER_ORDER:
-        for inp in MODELS:
-            cands = [c for c in sorted(mmau_runs.glob(f"solve_{s}_on_{inp}_*"))
-                     if "dry" not in c.name and "pilot" not in c.name and "mock" not in c.name and (c / "qa").is_dir()]
-            for c in cands:
-                for udir in (c / "qa").iterdir():
-                    rj = udir / "result.json"
-                    if not rj.is_file():
-                        continue
-                    r = json.loads(rj.read_text())
-                    iid = r.get("item")
-                    if iid not in items:
-                        continue
-                    ai = r.get("answer_index")
-                    chs = items[iid]["choices"]
-                    astr = f"{chr(65 + ai)}. {chs[ai]}" if isinstance(ai, int) and 0 <= ai < len(chs) else ""
-                    sol_map[(s, inp)][iid] = {"ok": bool(r.get("correct")), "a": astr, "m": ""}
-
-    # Pick 3 sound + 3 music + 3 speech (2 strong/win + 1 hard failure per category)
-    picks = []
-    for cat in ("sound", "music", "speech"):
-        cands = [iid for iid, gd in golds.items()
-                 if gd.get("task") == cat and all(iid in enc_map[m] for m in MODELS)]
-        scored = []
-        for iid in cands:
-            oks = sum(1 for s in SOLVER_ORDER for e in MODELS if sol_map[(s, e)].get(iid, {}).get("ok"))
-            non_native = sum(1 for s in ("opus", "astra", "fable") for e in ("opus", "astra", "fable")
-                             if sol_map[(s, e)].get(iid, {}).get("ok"))
-            scored.append((non_native, oks, iid))
-        scored.sort(reverse=True)
-        for _, oks, iid in scored[:2]:
-            picks.append((iid, f"Non-audio decoders right ({oks}/16 pairs)", ("fable", "opus")))
-        low = [x for x in reversed(scored) if 2 <= x[1] <= 7]
-        if low:
-            picks.append((low[0][2], f"Challenging clip ({low[0][1]}/16 pairs)", ("argon", "fable")))
-        elif len(scored) > 2:
-            picks.append((scored[2][2], f"Non-audio decoders right ({scored[2][1]}/16 pairs)", ("astra", "opus")))
-
     examples = []
     for k, (iid, tag, (hi_s, hi_e)) in enumerate(picks, 1):
-        it, gd = items[iid], golds[iid]
-        tid = it["task_id"]
-        src_wav = mmau_data / "audio" / f"{tid}.wav"
+        r, src = by[iid], MMAU_STAGE / iid
         orig_m4a = out_dir / f"aud-{k:03d}-orig.m4a"
         orig_spec = out_dir / f"aud-{k:03d}-orig-spec.webp"
-        encode_audio_m4a(src_wav, orig_m4a)
-        sw, sh = render_logmel_webp(src_wav, orig_spec, f"Original log-mel spectrogram ({gd['task']})")
+        encode_audio_m4a(src / "source.wav", orig_m4a)
+        sw, sh = render_logmel_webp(src / "source.wav", orig_spec, f"Original log-mel spectrogram ({r['task']})")
 
         replays, codes = [], []
         for m in MODELS:
-            prog_py, rwav = enc_map[m][iid]
             rm4a = out_dir / f"aud-{k:03d}-{m}.m4a"
             rspec = out_dir / f"aud-{k:03d}-{m}-spec.webp"
-            encode_audio_m4a(rwav, rm4a)
-            rw, rh = render_logmel_webp(rwav, rspec, f"Replayed synthesis spectrogram ({DISPLAY[m]})")
+            encode_audio_m4a(src / f"{m}.wav", rm4a)
+            rw, rh = render_logmel_webp(src / f"{m}.wav", rspec, f"Replayed synthesis spectrogram ({DISPLAY[m]})")
             replays.append({
                 "by": DISPLAY[m],
                 "media": [
@@ -898,20 +862,31 @@ def build_audio_examples() -> list[dict]:
                      "cap": f"synthesized audio replay ({DISPLAY[m]})"},
                 ],
             })
-            ex_txt, st = excerpt_text(prog_py.read_text(encoding="utf-8", errors="replace"), max_lines=68)
-            codes.append({"by": DISPLAY[m], "files": [{"name": "audio synthesis program (Python DSP + Qwen-TTS): audio.py", "stats": st, "text": ex_txt}]})
+            ex_txt, st = excerpt_text((src / f"{m}.py").read_text(encoding="utf-8", errors="replace"), max_lines=68)
+            codes.append({"by": DISPLAY[m], "files": [{"name": "audio synthesis program (Python DSP): audio.py", "stats": st, "text": ex_txt}]})
 
-        ai = gd["answer_index"]
-        gold_str = f"{chr(65 + ai)}. {it['choices'][ai]}"
+        chs = [str(c) for c in r["choices"]]
+
+        def cell(s, inp, _r=r, _chs=chs):
+            c = _r["cells"].get(f"{s}|{inp}")
+            if c is None:
+                return None
+            i = c["i"]
+            return {"ok": c["ok"], "a": f"{chr(65 + i)}. {_chs[i]}" if isinstance(i, int) and 0 <= i < len(_chs) else ""}
+
+        answers = make_answers_matrix(cell)
+        for row, s in zip(answers["rows"], SOLVER_ORDER):
+            if s != "argon":  # only Argon accepts the original audio
+                row["cells"][0] = {"ok": None, "a": "N/A", "m": ""}
         examples.append({
-            "label": f"MMAU ({gd['task']}) · {tid}",
+            "label": f"MMAU ({r['task']}) · {iid}",
             "tag": tag,
             "solver": DISPLAY[hi_s],
             "recon": DISPLAY[hi_e],
-            "q": [{"k": "Benchmark", "v": f"MMAU ({gd['task']} · {gd.get('sub_category', gd.get('category', ''))}, {gd.get('difficulty', '')})"},
-                  {"k": "Q", "v": it["question"]}],
-            "choices": [str(c) for c in it["choices"]],
-            "gold": gold_str,
+            "q": [{"k": "Benchmark", "v": f"MMAU ({r['task']} · {r.get('sub_category') or r.get('category', '')}, {r.get('difficulty', '')})"},
+                  {"k": "Q", "v": r["question"]}],
+            "choices": chs,
+            "gold": f"{chr(65 + r['gold_index'])}. {chs[r['gold_index']]}",
             "orig": [
                 {"t": "img", "src": f"assets/examples/aud/{orig_spec.name}", "w": sw, "h": sh,
                  "cap": "original waveform log-mel spectrogram"},
@@ -919,8 +894,8 @@ def build_audio_examples() -> list[dict]:
             ],
             "replays": replays,
             "episodes": [],
-            "answers": make_answers_matrix(lambda s, inp, _iid=iid: sol_map.get((s, inp), {}).get(_iid), has_orig=False),
-            "answers_note": "No raw-audio baseline was run on MMAU; Astra, Opus, and Fable cannot accept raw audio natively.",
+            "answers": answers,
+            "answers_note": "Only Gemini 4 Argon accepts the original audio. As an encoder it writes code from the raw audio; the other three encoders work from acoustic analyses.",
             "code": codes,
         })
     return examples
